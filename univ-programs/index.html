@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전국 대학 비교과 찾기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="전국 대학의 비교과 프로그램을 한곳에서 검색하고 신청 화면으로 이동합니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f3,#121614);--card:light-dark(#fff,#1b211e);--ink:light-dark(#15201b,#eef3f0);--sub:light-dark(#55625b,#aebbb4);
+--line:light-dark(#d8dfda,#34403a);--acc:light-dark(#0a6148,#7fd6b5);--btn:light-dark(#0a6148,#0f7a5b);--soft:light-dark(#e6efea,#24302a);--hot:light-dark(#bf2f16,#ff9d86);--ctl:light-dark(#7f8d86,#75857c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.in{max-width:1120px;margin:auto;padding-inline:20px}
+header{padding:44px 0 26px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.25;letter-spacing:-.025em;margin:0 0 20px;font-weight:700}
+.find{position:relative}
+.find svg{position:absolute;left:20px;top:50%;translate:0 -50%;pointer-events:none;color:var(--acc)}
+#q{width:100%;height:64px;padding:0 20px 0 56px;border:2px solid var(--acc);border-radius:14px;background:var(--card);font-size:18px}
+#q::placeholder{color:var(--sub);opacity:1}
+#q:focus{outline:3px solid var(--acc);outline-offset:2px}
+.asof{margin:12px 0 0;color:var(--sub);font-size:15px}
+.wrap{display:grid;grid-template-columns:236px minmax(0,1fr);gap:36px;align-items:start;padding-bottom:56px}
+#more{display:none}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding:4px;margin:-4px}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend,.lb{display:block;font-weight:600;font-size:15px;padding:0;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:0 13px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);font-size:15px;cursor:pointer}
+.chips button:hover{border-color:var(--acc)}
+.chips [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+select{width:100%;height:46px;padding:0 10px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);cursor:pointer}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;line-height:1.4;font-size:15px}
+.ck input{width:20px;height:20px;flex:none;accent-color:var(--btn)}
+.line{border:1px solid var(--ctl);background:transparent;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}
+.mine{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.mine label{font-weight:600}.mine select{width:auto;min-width:190px}
+.msg{margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--soft);font-size:15px}.msg a,.jump{color:var(--acc);font-weight:600}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;border-radius:14px;background:var(--soft);margin-bottom:12px}
+.who button{min-height:52px;border:0;border-radius:10px;background:none;font-size:18px;font-weight:600;cursor:pointer;line-height:1.3}
+.who button:hover{background:var(--card)}.who [aria-pressed=true],.who [aria-pressed=true]:hover{background:var(--btn);color:#fff}
+.who span{font-weight:400;font-size:15px;margin-left:6px;font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--line);margin-bottom:18px}
+.tabs button{border:0;background:none;min-height:56px;padding:6px 4px;cursor:pointer;font-size:17px;font-weight:600;color:var(--sub);border-bottom:4px solid transparent;margin-bottom:-2px;line-height:1.3}
+.tabs button:hover{color:var(--ink)}.tabs [aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.tabs span{font-weight:400;font-size:15px;margin-left:4px;font-variant-numeric:tabular-nums}
+.jump{display:inline-block;min-height:44px;line-height:44px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px}
+.bar p{margin:0;font-size:18px;font-weight:600}
+.bar select{width:auto}
+h2{font-size:17px;margin:26px 0 10px;font-weight:600;color:var(--sub)}
+ul{list-style:none;margin:0;padding:0}
+.card{display:grid;grid-template-columns:104px minmax(0,1fr) 148px;gap:4px 22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:12px}
+.dd{font-size:25px;font-weight:700;line-height:1.25;letter-spacing:-.02em;color:var(--acc);font-variant-numeric:tabular-nums}
+.dd.hot{color:var(--hot)}.dd.off{color:var(--sub);font-size:20px}
+.due{font-size:14px;color:var(--sub);line-height:1.45;margin-top:4px}
+h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01em}
+.sch{margin:4px 0 10px;font-size:15px}.sch b{color:var(--acc);font-weight:600}.sch span{color:var(--sub)}
+dl{display:grid;grid-template-columns:38px minmax(0,1fr);gap:3px 12px;margin:0;font-size:15px}
+dt{color:var(--sub)}dd{margin:0}
+.w{margin:10px 0 0;font-size:15px;color:var(--sub)}
+.act{display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.to{font-size:14px;font-weight:600;line-height:1.4;padding:7px 10px;border-radius:8px;background:var(--soft);text-align:center}
+.to.ask{background:transparent;box-shadow:inset 0 0 0 1px var(--ctl)}
+.go{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;text-decoration:none}
+.go:hover{text-decoration:underline}
+.go.sec{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.none{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 24px;margin-top:18px}
+.none b{font-size:19px}.none p{margin:6px 0 18px;color:var(--sub)}
+.tail{border-top:1px solid var(--line);padding:40px 0 56px}
+.tail h2{font-size:24px;color:var(--ink);margin:0 0 6px;letter-spacing:-.02em}
+.tail p{margin:0 0 20px;color:var(--sub);max-width:62ch}
+.tail h3{font-size:16px;margin:22px 0 8px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.links a{display:flex;align-items:center;min-height:46px;padding:6px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.links a:hover{border-color:var(--acc);color:var(--acc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){
+.wrap{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static;max-height:none;overflow:visible}
+#more{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 16px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);font-weight:600;cursor:pointer}
+#fs{display:none;padding-top:18px}#fs.open{display:block}
+header{padding:28px 0 18px}}
+@media(max-width:620px){
+.in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find svg{left:17px}
+.card{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
+.when{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.due{margin:0;text-align:right}
+.act{margin-top:4px}.who button{font-size:16px}.tabs button{font-size:15px}.tabs span{display:block;margin:0;font-size:14px}.mine select{flex:1}.links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>전국 대학 비교과 찾기</h1>
+<div class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+<label class="sr" for="q">프로그램 검색</label><input id="q" type="search" autocomplete="off" placeholder="프로그램, 대학, 분야로 검색"></div>
+<div class="mine"><label for="my">내 학교</label><select id="my"></select></div>
+<p class="asof" id="asof"></p>
+</div></header>
+<main class="in wrap">
+<aside aria-label="조건 고르기">
+<button id="more" aria-expanded="false" aria-controls="fs"><span id="moreT">조건 고르기</span><span id="moreI" aria-hidden="true">열기</span></button>
+<div id="fs">
+<fieldset><legend>분야</legend><div class="chips" id="f"></div></fieldset>
+<fieldset><legend>지역</legend><div class="chips" id="r"></div></fieldset>
+<fieldset><label class="lb" for="s">대학</label><select id="s"></select></fieldset>
+<fieldset><legend>보기</legend>
+<label class="ck"><input type="checkbox" id="c">마감된 프로그램도 보기</label></fieldset>
+<button class="line" data-reset>조건 지우기</button>
+</div>
+</aside>
+<section aria-label="검색 결과">
+<div class="who" id="w" role="group" aria-label="우리 학교, 타학교 나누어 보기"></div>
+<div class="tabs" id="m" role="group" aria-label="온라인, 오프라인 나누어 보기"></div>
+<div id="msg"></div>
+<div class="bar"><p id="cnt" role="status"></p><label class="sr" for="o">정렬</label><select id="o"><option value="due">마감 임박순</option><option value="run">교육 시작순</option></select></div>
+<a class="jump" id="jump" href="#free"></a>
+<div id="list"></div>
+<div id="free" tabindex="-1"></div>
+</section>
+</main>
+<section class="tail"><div class="in">
+<h2>대학별 비교과 사이트</h2>
+<p>아래 대학은 로그인이 필요하거나 자동 수집을 막아 두었거나 지금 모집 중인 공개 프로그램을 찾지 못해 검색 결과에 담지 못했습니다. 일부는 대학 첫 화면으로 연결됩니다. 각 사이트에서 직접 확인하세요.</p>
+<div id="sites"></div>
+</div></section>
+<script>
+{
+/* ===== 데이터: 갱신할 때는 CHECKED, SCHOOLS, PROGRAMS만 고칩니다 =====
+SCHOOLS  이름: {r 지역, u 목록 주소, p 문의 전화, full 검색용 전체 이름}
+PROGRAMS s 대학, t 제목, f 분야, m 방식(ON 온라인·OFF 오프라인·MIX 둘 다, 모르면 비움), a [신청 시작, 마감], e [교육 시작, 끝], h 시간·장소,
+         nd 신청 마감이 원문에 없으면 1(a의 마감 칸에는 교육 시작일을 씁니다), n [신청, 정원], full 정원이 찼으면 1, to 참여 조건(ok 타교생 가능·only 그 학교만·ask 확인 필요), w 알아둘 점, p 문의 전화(대학 번호와 다를 때), u 상세 주소(없으면 목록 주소)
+   to는 원문에 적힌 경우에만 ok나 only를 씁니다. 날짜만 있으면 그날 끝까지로 계산합니다. */
+const CHECKED="2026-12-29";
+const SCHOOLS={
+"아주대":{r:"경기",u:"https://job.ajou.ac.kr/Community/Program/ProgramList.aspx",full:"아주대학교"},
+"서울대":{r:"서울",u:"https://extra.snu.ac.kr/ptfol/pgm/index.do",full:"서울대학교"},
+"고려대":{r:"서울",u:"https://kuchive.korea.ac.kr/ptfol/imng/icmpNsbjtPgm/5a2da4784090946376d0733cab816f04/findIcmpNsbjtPgmList.do",full:"고려대학교"},
+"숭실대":{r:"서울",u:"https://job.ssu.ac.kr/service/careerProgram/careerProgramList.do",p:"02-828-7106",full:"숭실대학교"},
+"서울과기대":{r:"서울",u:"https://job.seoultech.ac.kr/program/education/",p:"02-970-9297",full:"서울과학기술대학교"},
+"한국외대":{r:"서울",u:"https://job.hufs.ac.kr/job/main/index.do",p:"031-330-4041",full:"한국외국어대학교"},
+"성균관대":{r:"서울",u:"https://job.skku.edu/Career/CareerTask/ProgramList.aspx",p:"031-290-5044",full:"성균관대학교"},
+"성신여대":{r:"서울",u:"https://sunshine.sungshin.ac.kr/",p:"02-920-7009",full:"성신여자대학교"},
+"인천대":{r:"인천",u:"https://job.inu.ac.kr/job/11783/subview.do",p:"032-835-9610",full:"인천대학교"},
+"대진대":{r:"경기",u:"https://job.daejin.ac.kr/ncrProgramAppl/a/m/getProgramApplList.do",full:"대진대학교"},
+"충북대":{r:"대전·충청",u:"https://cieat.chungbuk.ac.kr/clientMain/a/t/main.do",p:"043-261-3916",full:"충북대학교 청주"},
+"울산대":{r:"부산·울산·경남",u:"https://ustep.ulsan.ac.kr/home/sub/prog-list",p:"052-259-2343",full:"울산대학교"},
+"영남대":{r:"대구·경북",u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01",p:"053-810-1041",full:"영남대학교 경산"},
+"한라대":{r:"강원",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram",p:"033-760-1522",full:"한라대학교 원주"},
+"한밭대":{r:"대전·충청",u:"https://job.hanbat.ac.kr/clientMain/a/t/main.do",p:"042-821-1604",full:"한밭대학교 대전"},
+"한남대":{r:"대전·충청",u:"https://job.hnu.kr/main.do",p:"042-629-7298",full:"한남대학교 대전"},
+"충남대":{r:"대전·충청",u:"https://job.cnu.ac.kr/job/index.do",p:"042-821-5947",full:"충남대학교 대전"},
+"경상국립대":{r:"부산·울산·경남",u:"https://career.gnu.ac.kr/application/application-list/",full:"경상국립대학교 진주"},
+"호남대":{r:"광주·전라",u:"https://job.honam.ac.kr/JobProgramInfo",p:"062-940-5154",full:"호남대학교 광주"},
+"동서대":{r:"부산·울산·경남",u:"https://mydex.dongseo.ac.kr/mainPortal.do",p:"051-320-2070",full:"동서대학교 부산"},
+"경일대":{r:"대구·경북",u:"https://www.kiu.ac.kr/~job/pages/sub.htm?nav_code=job1768537313",p:"053-600-4403",full:"경일대학교 경산"}
+};
+const HU="https://job.hufs.ac.kr/job/imng/icmpNsbjtPgm/findIcmpNsbjtPgmInfo.do?encSddpbSeq=",SO="https://job.ssu.ac.kr/service/careerProgram/careerProgramInfo.do?encSddpbSeq=",
+ST="https://job.seoultech.ac.kr/program/education?do=view&idx=",SS="https://sunshine.sungshin.ac.kr/site/reservation/lecture/lectureDetail?reservegroupid=1&menuid=001018002001&reserveprogramid=L&pagesize=10&searchislocalopenyn=Y&orderby=ing&currentpage=1&lecturegroupid=";
+const J="취업·진로",A="AI·데이터",C="자격증",L="어학",V="창업",M="상담·심리",E="학습·기타",ON="온라인",OFF="오프라인",MIX="혼합";
+const G="대학원생 대상입니다.";
+const PROGRAMS=[
+// 충북대
+...[
+{t:"미술 기반 ‘마음 팔레트’ 집단상담",f:M,a:["2026-12-14","2026-12-29T18:00"],e:["2026-12-30","2027-02-12"],n:[7,13]},
+{t:"입사지원서 컨설팅(11차), 1/7",f:J,a:["2026-12-09","2026-12-29"],e:["2027-01-07","2027-01-07"],n:[10,10],full:1,w:"대기 신청을 받고 있습니다."},
+{t:"2026학년도 동계 LEVEL-UP 영어캠프 (2기)",f:L,a:["2026-11-16","2026-12-30"],e:["2027-01-11","2027-01-29"],n:[271,350]},
+{t:"[미래자동차] 2026 동계 비교과 스킬업 NVH 기초강좌 계측과 신호처리의 이론 및 실습 교육",f:J,a:["2026-12-04","2026-12-31"],e:["2027-01-25","2027-01-28"],n:[10,10],full:1,w:"대기 신청을 받고 있습니다."},
+{t:"해드림봉사단(2026학년도 2학기)",f:E,a:["2026-08-15","2026-12-31"],e:["2026-09-01","2027-01-31"],n:[140,200]},
+{t:"2026학년도 2학기 토론 광장 - 토론 아카이브 참여자(팀) 모집",f:E,a:["2026-08-27","2026-12-31"],e:["2026-09-01","2027-01-31"],n:[7,50]},
+{t:"바이브코딩으로 완성하는 대학 AI 업무 자동화",f:A,a:["2026-12-29T09:00","2027-01-03"],e:["2027-01-20","2027-01-20"],n:[0,25]},
+{t:"생성형 AI를 업무에 활용하기",f:A,a:["2026-12-29T09:00","2027-01-03"],e:["2027-01-19","2027-01-19"],n:[4,25]},
+{t:"AI와 함께하는 엑셀 데이터 분석",f:A,a:["2026-12-29T09:00","2027-01-03"],e:["2027-01-18","2027-01-18"],n:[4,45]},
+{t:"입사지원서 특강(6차), 1/5",f:J,a:["2026-12-09","2027-01-04"],e:["2027-01-05","2027-01-05"],n:[33,50]},
+{t:"이차전지 파이썬 데이터 분석 부트캠프(고급)",f:A,a:["2026-12-18","2027-01-05"],e:["2027-01-19","2027-01-22"],n:[9,20]},
+{t:"2026학년도 희망드림 동계캠프",f:M,a:["2026-12-28","2027-01-06"],e:["2027-01-15","2027-01-24"],n:[12,20]},
+{t:"2026 겨울방학 나를 발견하는 마음성장 프로그램",f:M,a:["2026-12-22","2027-01-08"],e:["2026-12-28","2027-02-19"],n:[45,1000]},
+{t:"2026 겨울방학 대인관계 레벨업 프로그램",f:M,a:["2026-12-22","2027-01-08"],e:["2026-12-28","2027-02-26"],n:[0,30]},
+{t:"면접 입문 과정(4차), 1/14",f:J,a:["2026-12-07","2027-01-10"],e:["2027-01-14","2027-01-14"],n:[7,8]},
+{t:"면접 특강(9차), 1/12",f:J,a:["2026-12-07","2027-01-10"],e:["2027-01-12","2027-01-12"],n:[22,50]},
+{t:"자기성장 기반 ‘마음 별자리’ 집단상담 프로그램",f:M,a:["2026-12-14","2027-01-15T18:00"],e:["2026-12-30","2027-02-03"],n:[5,13]},
+{t:"입사지원서 특강(7차), 1/19",f:J,a:["2026-12-10","2027-01-17"],e:["2027-01-19","2027-01-19"],n:[26,50]},
+{t:"입사지원서 특강(8차), 1/21",f:J,a:["2026-12-10","2027-01-19"],e:["2027-01-21","2027-01-21"],n:[24,50]},
+{t:"[미래자동차] 2026 동계 비교과 스킬업 PHYSICAR AI로 배우는 ROS2 자율주행 교육 및 경진대회",f:A,a:["2026-12-22","2027-01-20T15:00"],e:["2027-02-02","2027-02-04"],n:[9,20]},
+{t:"면접 특강(10차), 1/26",f:J,a:["2026-12-07","2027-01-24"],e:["2027-01-26","2027-01-26"],n:[16,50]},
+{t:"면접 특강(11차), 1/28",f:J,a:["2026-12-07","2027-01-27"],e:["2027-01-28","2027-01-28"],n:[9,50]}
+].map(p=>({s:"충북대",to:"ask",...p})),
+// 울산대
+...[
+{t:"에너지화학공학부 Aspen 활용 교육 프로그램",f:J,a:["2026-12-26","2026-12-29"],e:["2027-01-04","2027-01-15"],n:[8,15],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=838&SUB_IDX=987"},
+{t:"미래형 차체 설계해석역량 강화 (Ansys 디지털 트윈 교육)",f:J,a:["2026-12-24","2026-12-31"],e:["2027-01-06","2027-01-08"],n:[12,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=843&SUB_IDX=1003"},
+{t:"PASCAL Academy - 160h 단기 집중 과정, 1/4 시작",f:A,a:["2026-12-22","2026-12-31"],e:["2027-01-04","2027-01-08"],n:[4,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=837&SUB_IDX=1005"},
+{t:"6시그마 자격 취득 교육 프로그램",f:C,a:["2026-12-18","2027-01-03"],e:["2027-01-11","2027-01-15"],n:[49,50],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=829&SUB_IDX=976"},
+{t:"에너지화학공학부 전공역량강화 AutoCad 프로그램",f:J,a:["2026-12-24","2027-01-03"],e:["2027-01-04","2027-01-07"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=839&SUB_IDX=988"},
+{t:"AWS AIF 자격증 대비 프로그램",f:C,a:["2026-12-21","2027-01-04"],e:["2027-01-28","2027-01-29"],n:[19,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=830&SUB_IDX=979"},
+{t:"AI 데이터센터 리눅스 운영 교육",f:A,a:["2026-12-21","2027-01-04"],e:["2027-02-01","2027-02-05"],n:[19,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=831&SUB_IDX=980"},
+{t:"PASCAL Academy - 160h 단기 집중 과정, 1/11 시작",f:A,a:["2026-12-22","2027-01-04"],e:["2027-01-11","2027-01-15"],n:[4,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=837&SUB_IDX=1006"},
+{t:"탄소배출량 산정·CBAM 실무 교육",f:J,a:["2026-12-21","2027-01-07"],e:["2027-01-13","2027-01-13"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=835&SUB_IDX=984"},
+{t:"동계 공기업 맞춤형 NCS 대비 문제풀이 특강",f:J,a:["2026-12-23","2027-01-07"],e:["2027-01-11","2027-01-18"],n:[35,35],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=834&SUB_IDX=983"},
+{t:"컴퓨터활용능력 1급 취득 교육 프로그램",f:C,a:["2026-12-24","2027-01-07"],e:["2027-01-18","2027-01-29"],n:[90,90],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=832&SUB_IDX=981"},
+{t:"PASCAL Academy - 160h 단기 집중 과정, 1/18 시작",f:A,a:["2026-12-22","2027-01-11"],e:["2027-01-18","2027-01-22"],n:[4,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=837&SUB_IDX=1007"},
+{t:"일본어 동계방학 특강: [오후] 일본어 기초한자 2주 총정리",f:L,a:["2027-01-01","2027-01-13"],e:["2027-01-18","2027-01-29"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=842&SUB_IDX=1002"},
+{t:"일본어 동계방학 특강: [오전] 일본어능력 집중향상(N2,N3 대비)",f:L,a:["2027-01-01","2027-01-15"],e:["2027-01-18","2027-01-29"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=841&SUB_IDX=1001"},
+{t:"자격증 학습법 공모전",f:E,a:["2026-12-07","2027-01-15"],e:["2026-12-07","2027-01-15"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=721&SUB_IDX=846"},
+{t:"겨울학기 아이디어 번쩍! 실천 반짝!",f:E,a:["2026-12-28","2027-01-17"],e:["2027-01-21","2027-01-22"],n:[0,30],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=844&SUB_IDX=1004"},
+{t:"PASCAL Academy - 160h 단기 집중 과정, 1/25 시작",f:A,a:["2026-12-22","2027-01-18"],e:["2027-01-25","2027-01-29"],n:[3,20],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=837&SUB_IDX=1008"},
+{t:"2026학년도 2학기 ODA 프로그램 참가자 모집(글로벌 국제개발협력 진로 역량 강화 교육)",f:J,a:["2026-12-29","2027-01-22"],e:["2027-01-26","2027-01-28"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=852&SUB_IDX=1016"},
+{t:"겨울방학 성장일기 공모전",f:E,a:["2026-12-16","2027-01-24"],e:["2026-12-16","2027-01-24"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=720&SUB_IDX=845"},
+{t:"쉽고 간단한 PPT 제작법 기초 및 심화",f:E,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=845&SUB_IDX=1009"},
+{t:"CHAT GPT를 이용한 PYTHON 데이터 분석 정복하기",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=847&SUB_IDX=1011"},
+{t:"AI를 활용한 엑셀 무작정 따라하기",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=848&SUB_IDX=1012"},
+{t:"나노바나나와 CANVA AI로 생성형 디자인 마스터하기",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=849&SUB_IDX=1013"},
+{t:"AI를 활용한 워드 무작정 따라하기",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=850&SUB_IDX=1014"},
+{t:"한 번에 끝내는 제미나이(Gemini) 올인원",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=851&SUB_IDX=1015"},
+{t:"CHAT GPT, 내 동료가 되어라!",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=853&SUB_IDX=1017"},
+{t:"알아서 정리되는 노션 AI 에이전트: DB 설계부터 업무 자동화까지",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=854&SUB_IDX=1018"},
+{t:"미드저니로 생성하고 캡컷으로 완성하는 AI 영상 제작 클래스",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=855&SUB_IDX=1019"},
+{t:"프롬프트에 대한 이해와 CHAT GPT 주요 기능 활용법",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=856&SUB_IDX=1020"},
+{t:"AI 시대의 올바른 판단을 위한 AI 윤리와 리터러시",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=857&SUB_IDX=1021"},
+{t:"AI 에이전트 입문 치트키, Claude MCP로 끝내는 업무 자동화",f:A,m:ON,a:["2026-12-30","2027-02-07"],e:["2026-12-30","2027-02-09"],w:"온라인 학습법 특강입니다.",u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=858&SUB_IDX=1022"},
+{t:"위험물산업기사 필기 대비 프로그램",f:C,a:["2026-12-30","2027-02-12"],e:["2027-01-13","2027-01-29"],u:"https://ustep.ulsan.ac.kr/home/sub/prog-detail?MA_IDX=860&SUB_IDX=1024"}
+].map(p=>({s:"울산대",to:"ask",...p})),
+// 영남대
+...[
+{t:"2027년 동절기 보건·환경 마이스터 아카데미",f:J,m:OFF,a:["2026-12-23T10:00","2026-12-30T23:59"],e:["2027-01-18","2027-01-22"],h:"경상북도보건환경연구원 세미나실",n:[3,6],u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2719"},
+{t:"2026 동계방학 생산운영관리 실무과정",f:J,m:OFF,a:["2026-12-14T09:00","2026-12-31T10:00"],e:["2027-01-04","2027-01-06"],h:"학생지원센터 201호",n:[48,80],w:"안내 본문에는 12/28 10:00 마감으로 적혀 있으니 먼저 확인하세요.",u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2675"},
+{t:"2026 동계방학 R 데이터분석 실무",f:A,m:OFF,a:["2026-12-14T10:00","2026-12-31T10:00"],e:["2027-01-05","2027-01-06"],h:"소재관 312호",n:[20,40],u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2676"},
+{t:"[채용연계] 2027 반도체 윈터 아카데미",f:J,m:OFF,a:["2026-12-21T09:00","2027-01-03T23:59"],e:["2027-01-04","2027-01-13"],h:"학생지원센터 113호",n:[50,100],u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2683"},
+{t:"2026 동계방학 6시그마(GB+BB Master) 통합과정 품질교육(1월) 3, 4차수",f:C,m:OFF,a:["2026-12-24T11:00","2027-01-04T10:00"],e:["2027-01-11","2027-01-16"],h:"학생지원센터 201호",n:[100,100],u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2682"},
+{t:"2026 동계방학 미래모빌리티 서류·면접스킬 트레이닝",f:J,m:ON,a:["2026-12-24T10:00","2027-01-10T23:59"],e:["2027-01-13","2027-01-22"],h:"줌",n:[2,60],u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2673"},
+{t:"2026 동계방학 국가공인 SQL개발자(SQLD) 자격증 취득 과정",f:C,m:ON,a:["2026-12-30T11:00","2027-01-11T10:00"],e:["2027-01-18","2027-01-29"],h:"줌",n:[0,40],to:"only",w:"3·4학년 재학생·휴학생과 졸업생만 신청할 수 있습니다.",u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2721"},
+{t:"2027 반도체 소부장기업 취업역량강화캠프",f:J,m:OFF,a:["2026-12-29T10:00","2027-01-11T10:00"],e:["2027-01-20","2027-01-22"],h:"경주 인근 숙박시설",n:[0,80],p:"053-810-1038",u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2722"},
+{t:"2026 동계 자기소개서 & 면접 커스터마이징 캠프",f:J,m:OFF,a:["2026-12-16T09:00","2027-01-22T17:00"],e:["2027-01-11","2027-01-29"],h:"기계관 267호, 학생지원센터 204호",n:[29,90],w:"4학년과 졸업생에게 추천하는 과정입니다. 금요일 모의면접은 꼭 참여해야 합니다.",u:"https://join.yu.ac.kr/front_new/index.php?g_page=program&m_page=program01&act=view.new&P_IDX=2681"}
+].map(p=>({s:"영남대",to:"ask",...p})),
+// 한라대
+...[
+{t:"초고령자 대피지원단 교육 프로그램 운영",f:E,m:OFF,a:["2026-12-24","2026-12-31"],e:["2027-01-04","2027-01-04"],h:"C205",n:[6,25],to:"only",p:"033-760-1304",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2517"},
+{t:"2차년도(2026) 기술창업 특허 및 아이디어 고도화 멘토링",f:V,m:OFF,a:["2026-12-17","2026-12-31"],h:"교내",n:[4,4],full:1,to:"only",w:"창업 아이디어가 있는 재적학생 대상입니다. 선착순 마감되었습니다.",p:"033-760-1362",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2512"},
+{t:"2026년 한라 앵커 어워즈",f:E,a:["2026-12-09","2026-12-31"],n:[35,50],to:"only",p:"033-760-1312",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2511"},
+{t:"월간 학습 루틴(12월): 생성형 AI 도구별 핵심 기능 활용",f:E,m:ON,a:["2026-12-01","2026-12-31"],h:"영상 약 27분",to:"only",p:"033-760-1407",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2499"},
+{t:"AI면접(역량검사) 실전 준비",f:J,m:ON,a:["2026-08-03","2026-12-31"],h:"한라 FAMILY CARE 시스템",w:"재학생과 졸업생이 신청할 수 있습니다.",p:"033-760-1157",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2361"},
+{t:"2026학년도 글잡이 프로그램",f:E,m:MIX,a:["2026-04-20","2026-12-31"],h:"상시 모집",to:"only",p:"033-760-1403",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2279"},
+{t:"2026년 하반기 WAVE_LAB 실전 창업지원",f:V,m:OFF,a:["2026-12-29","2027-01-04"],h:"교내",n:[3,20],w:"재적 학생과 지역 주민이 신청할 수 있습니다.",p:"033-760-1362",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2518"},
+{t:"2026 학사구조유연화 연계 지역사회 문제해결 아이디어 공모전",f:E,m:OFF,a:["2026-12-21","2027-01-08"],e:["2027-01-14","2027-01-14"],h:"한라아트홀",to:"only",p:"033-760-1312",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2514"},
+{t:"2026학년도 몰입캠프(AI): 클로드 AI인증과정",f:A,m:ON,a:["2026-12-07","2027-01-10"],e:["2027-01-15","2027-01-15"],h:"실시간 온라인(줌)",n:[22,50],to:"only",p:"033-760-1407",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2509"},
+{t:"직무의 발견",f:J,m:ON,a:["2026-02-06","2027-01-31"],h:"영상 상시 시청",n:[29,100],w:"졸업예정자, 졸업생, 지역청년이 신청할 수 있습니다.",p:"033-760-2874",u:"https://job.halla.ac.kr/system/xbd/board.php?bo_table=hnsprogram&wr_id=2174"}
+].map(p=>({s:"한라대",to:"ask",...p})),
+// 한밭대
+...[
+{t:"2027년 공공기관 채용계획과 개편 NCS 대비 전략",f:J,m:ON,a:["2026-12-11","2027-01-30"],e:["2027-01-30","2027-01-30"],n:[117,100],full:1,w:"지역청년도 신청할 수 있습니다."},
+{t:"국가공인 SQLD 자격과정",f:C,m:ON,a:["2026-12-22","2027-01-08"],e:["2027-01-18","2027-01-21"],n:[25,25],full:1,to:"only",w:"2학년 이상 재학생 대상입니다."},
+{t:"2026 하반기 6시그마 GB 자격과정",f:C,a:["2026-12-23","2027-01-08"],e:["2027-01-13","2027-01-15"],n:[35,35],full:1,w:"지역청년도 신청할 수 있습니다."},
+{t:"2027 반도체 핵심 역량 파이썬 기초과정",f:A,m:ON,a:["2026-12-09","2027-01-05"],e:["2027-01-07","2027-01-08"],n:[30,30],full:1,w:"지역청년도 신청할 수 있습니다."}
+].map(p=>({s:"한밭대",to:"ask",...p})),
+// 충남대
+...[
+{t:"핵심 산업 및 직무 전략 특강",f:J,m:ON,a:["2026-12-17","2027-01-03"],e:["2027-01-05","2027-01-08"],h:"17:00~21:00, 줌",to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 산업별로 하루 두 강의입니다.",p:"042-821-6157",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=606553"},
+{t:"2027 채용 대비 면접전략 특강",f:J,m:ON,a:["2026-12-17","2027-01-25T09:00"],e:["2027-01-25","2027-01-25"],h:"13:00~21:00, 줌",to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다.",p:"042-821-6953",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=606251"},
+{t:"2027 채용 대비 모의면접",f:J,m:MIX,a:["2026-12-17","2027-01-18T09:00"],e:["2027-01-25","2027-02-05"],h:"줌 또는 인재개발원 2층",to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 대면은 1/26, 1/27에 합니다.",p:"042-821-6953",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=606251"},
+{t:"6시그마 실무교육",f:C,a:["2026-12-28","2027-01-26"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"},
+{t:"ADsP 데이터 분석 준전문가 자격 교육",f:C,a:["2026-12-28","2027-01-11"],nd:1,e:["2027-01-11","2027-01-15"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"},
+{t:"공기업 NCS·대기업 인적성 필기 전형 대비",f:J,a:["2026-12-28","2027-01-11"],nd:1,e:["2027-01-11","2027-01-15"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"},
+{t:"GMP 품질관리(QA·QC) 실무교육",f:J,a:["2026-12-28","2027-01-18"],nd:1,e:["2027-01-18","2027-01-22"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"},
+{t:"공공기관 채용정보 박람회 실전 취업캠프",f:J,a:["2026-12-28","2027-01-19"],nd:1,e:["2027-01-19","2027-01-20"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"},
+{t:"AI 활용 자기소개서 작성",f:J,a:["2026-12-28","2027-01-21"],nd:1,e:["2027-01-21","2027-01-21"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"},
+{t:"ISO인증 경영시스템 전문가 교육",f:C,a:["2026-12-28","2027-01-25"],nd:1,e:["2027-01-25","2027-01-29"],to:"ok",w:"타대생과 일반청년도 회원가입 후 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://job.cnu.ac.kr/job/local/notice.do?mode=view&articleNo=607206"}
+].map(p=>({s:"충남대",to:"ask",...p})),
+// 경상국립대
+...[
+{t:"한국남동발전과 함께하는 동계 지역인재 양성 캠프",f:J,m:OFF,a:["2026-12-29","2027-01-13T10:00"],e:["2027-01-27","2027-01-28"],h:"1박 2일, 고흥·여수 등",w:"지역청년도 신청할 수 있습니다. 40명 안팎을 뽑고, 관련 학과 3·4학년 이상을 우선 선발합니다. 신청서도 내야 합니다.",u:"https://career.gnu.ac.kr/application/application-list/?mode=view&seq=149&kv=1a184d923e65adc29eb7bec90f34480dd7a01fb3d9b67b5ab19d7376b4efba4e"}
+].map(p=>({s:"경상국립대",to:"ask",...p})),
+// 호남대
+...[
+{t:"NCS 완벽 마스터",f:J,m:ON,a:["2026-12-28","2027-01-11"],nd:1,e:["2027-01-11","2027-01-15"],h:"16:00~21:00, 1/12 제외",w:"만 34세 이하 졸업예정자, 졸업생, 지역청년이 신청할 수 있습니다. 신청 마감은 따로 적혀 있지 않습니다.",p:"062-940-5846",u:"https://job.honam.ac.kr/JobProgramInfo/read/15863"},
+{t:"ESG 경영인사이트전문가 자격취득과정",f:C,m:OFF,a:["2026-12-09","2026-12-29"],e:["2027-01-13","2027-01-14"],h:"09:30~18:00, 상지관 1층",w:"선착순 20명. 지역청년(만 34세 이하)도 신청할 수 있습니다.",p:"062-940-5843",u:"https://job.honam.ac.kr/JobProgramInfo/read/15796"}
+].map(p=>({s:"호남대",to:"ask",...p})),
+// 동서대
+...[
+{t:"단기어학: 토익 기초반·심화반",f:L,m:OFF,a:["2026-12-17","2027-01-07T13:00"],e:["2027-01-11","2027-01-22"],h:"09:30~13:30, 산학협력관",w:"지역청년(34세 미만)도 신청할 수 있습니다. 과정마다 선착순 20명입니다.",u:"https://uni.dongseo.ac.kr/job/index.php?pCode=MN3000084&mode=view&idx=10662"},
+{t:"단기어학: 토익스피킹",f:L,m:OFF,a:["2026-12-17","2027-01-20T13:00"],e:["2027-01-25","2027-02-05"],h:"09:30~13:30, 산학협력관",w:"지역청년(34세 미만)도 신청할 수 있습니다. 선착순 20명입니다.",u:"https://uni.dongseo.ac.kr/job/index.php?pCode=MN3000084&mode=view&idx=10662"},
+{t:"컴퓨터활용능력 2급 필기반",f:C,m:OFF,a:["2026-12-14","2027-01-04"],nd:1,e:["2027-01-04","2027-01-13"],h:"09:30~13:30, 산학협력관",w:"지역청년(34세 미만)도 신청할 수 있습니다. 선착순 20명입니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://uni.dongseo.ac.kr/job/index.php?pCode=MN3000084&mode=view&idx=10660"},
+{t:"컴퓨터활용능력 2급 실기반",f:C,m:OFF,a:["2026-12-14","2027-01-14"],nd:1,e:["2027-01-14","2027-01-27"],h:"09:30~13:30, 산학협력관",w:"지역청년(34세 미만)도 신청할 수 있습니다. 선착순 20명입니다. 신청 마감은 따로 적혀 있지 않습니다.",u:"https://uni.dongseo.ac.kr/job/index.php?pCode=MN3000084&mode=view&idx=10660"},
+{t:"글로컬 프로그램: 씨어터댄스2",f:E,a:["2026-12-29","2027-01-03"],e:["2027-01-04","2027-01-11"],n:[3,15]}
+].map(p=>({s:"동서대",to:"ask",...p})),
+// 한남대
+...[
+{t:"청년의 미래 준비를 위한 찾아가는 상담",f:M,a:["2026-12-28","2027-01-15T00:00"],n:[0,40]},
+{t:"2027년 청년 맞춤형 상담",f:M,a:["2026-02-15","2027-03-31T00:00"],w:"34세 이하 미취업 청년이면 누구나 받을 수 있습니다."},
+{t:"2027년 기업 맞춤형 반도체 취업전략",f:J,a:["2026-12-21","2027-01-13T00:00"],n:[0,100]}
+].map(p=>({s:"한남대",to:"ask",...p})),
+// 경일대
+...[
+{t:"PC정보활용능력평가(e-Test) 자격취득 과정",f:C,m:MIX,a:["2026-12-23","2027-01-15"],e:["2027-01-18","2027-01-22"],w:"만 34세 이하 참여 가능으로 적혀 있습니다."},
+{t:"취업N잡러 온라인 클래스",f:J,m:ON,a:["2026-12-10","2027-02-28"],e:["2026-12-10","2027-02-28"],h:"실시간"}
+].map(p=>({s:"경일대",to:"ask",...p})),
+// 아주대 (재맞고 정보방에서 옮김)
+...[
+{t:"생성형 AI 실전 활용 교육",f:A,m:ON,a:["2026-12-21T10:00","2026-12-31T23:50"],e:["2027-01-13","2027-01-15"],h:"13:00~18:00, 줌",n:[40,40],full:1,w:"3학년 이상 대상입니다. 대기할 수 있는지 문의하세요. 1/7 16:00까지 취소할 수 있습니다.",p:"031-219-3081",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=Y8fLZzFsER7p2Z2KgMe9BrC5dV4jHfbgKaZ2dLypCbS"},
+{t:"3차 AX 실무 역량 진단",f:J,a:["2026-12-16T00:00","2026-12-31T23:59"],e:["2027-01-07","2027-01-08"],h:"10:00~11:10, 경영 직무 1/7, 이공계 직무 1/8",n:[25,44],w:"4학년 이상 대상입니다. 안내문 기준 마감은 12/31이고, 신청 화면에는 1/3 0시로 되어 있습니다.",p:"031-219-3078",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=ujGmb4g192UkoVqtuqfIiutFJQIcQqICnXjHLVo4P5c"},
+{t:"ADsP 데이터분석 준전문가 과정",f:C,m:ON,a:["2026-12-28T10:00","2027-01-01T17:00"],e:["2027-01-18","2027-01-22"],h:"10:00~17:00, 줌",n:[35,40],to:"only",w:"3학년 이상 대상입니다. 재학생·휴학생만 가능하고, 2026년 하계 과정 참여자는 제외됩니다. 시험은 따로 접수합니다. 1/13부터 취소하면 페널티가 있습니다.",p:"031-219-3079",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=kBU7kcMZJ3oSxENJ4GkmSdzEZn5IYtGs9MBPzPsgJgu"},
+{t:"동계 취업완성 캠프 ‘올인원’",f:J,m:OFF,a:["2026-12-07T10:00","2027-01-15T16:00"],e:["2027-01-20","2027-01-22"],h:"2박 3일, 화성 YBM 연수원",w:"4학년 이상 대상입니다. 28명 선발, 대기 10명(12/29 현재 31명 신청). 신청서를 내야 합니다. 취업훈련소 15기와 함께 참여할 수 없습니다.",p:"031-219-3262",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=FS7WVVz7hF7dyKesdATRu8aUGkj65HastoZxwBcM8vc"},
+{t:"포토샵 + ACP 자격 과정",f:C,m:ON,a:["2026-12-28T10:00","2027-01-21T10:00"],e:["2027-01-26","2027-01-28"],h:"13:00~18:00, 줌",n:[30,30],full:1,w:"3학년 이상 대상입니다. 대기할 수 있는지 문의하세요. 이 과정에 참여했던 학생은 제외됩니다.",p:"031-219-3093",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=yOgWJhgOCSvygzelzmtt3b3WQu1B4c0pkALZUkwLgPE"},
+{t:"2026학년도 공인어학성적 제출",f:L,a:["2026-03-01T00:00","2027-02-28T23:50"],w:"성적을 경력관리시스템에 제출합니다. 승인 여부는 포털에서 직접 확인하세요. 다시 제출하는 성적은 2/27까지 내야 합니다.",p:"031-219-2044",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=U9SF6ynBMNmPywDzTA99N2IUwOMubRh5O4F0UfhA3qr"},
+{t:"월간자소서 1월호: 서류특강과 1:1 컨설팅",f:J,m:ON,a:["2026-12-30T09:00","2027-01-20T14:00"],e:["2027-01-21","2027-01-28"],h:"특강 1/21 14:00~16:00, 줌",w:"특강 100명, 컨설팅 15명. 컨설팅은 특강을 수료해야 참여할 수 있고, 신청할 때 파일을 올려야 합니다. 1/20 14:00까지 취소할 수 있습니다.",p:"031-219-3265",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=oAmytTD0SECoe54qHlpc4fq6qPh7U4lyBCfrPdfFVRe"},
+{t:"SQLD(SQL 개발자) 자격 과정",f:C,m:ON,a:["2027-01-04T10:00","2027-01-15T17:00"],e:["2027-02-01","2027-02-05"],h:"10:00~17:00, 줌",to:"only",w:"3학년 이상 대상입니다. 선착순 30명. 재학생·휴학생만 가능합니다. 시험은 따로 접수합니다. 1/27 10:00까지 취소할 수 있습니다.",p:"031-219-2168",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=eDAh0ulXJ92vVM7nYKSCbxXRxKPz9SfjmwSZHqIXKCz"},
+{t:"6시그마 Black Belt 자격 과정",f:C,m:OFF,a:["2027-01-04T10:00","2027-01-17T23:00"],e:["2027-01-26","2027-01-29"],h:"09:00~18:00, 다산관 111호",w:"3학년 이상 대상입니다. 선착순 30명. Green Belt 자격증 사본이 있어야 신청됩니다. 노트북을 가져오세요. 1/20 10:00까지 취소할 수 있습니다.",p:"031-219-2169",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=T9dpN5rAWrBJAf4YMvBtTp96pbSOaO0vlouHvZRGHle"},
+{t:"프리미어 프로 + ACP 자격 과정",f:C,m:ON,a:["2027-01-04T10:00","2027-01-27T10:00"],e:["2027-02-01","2027-02-03"],h:"13:00~18:00, 줌",w:"3학년 이상 대상입니다. 선착순 30명. 응시료를 지원합니다. 이 과정에 참여했던 학생은 제외됩니다. 1/27 10:00까지 취소할 수 있습니다.",p:"031-219-3093",u:"https://job.ajou.ac.kr/Community/Program/ProgramView.aspx?pgdx=2NWHxLRjmFlqZuFiAehnB55eoyP8LQOLvEMipSmkkRa"}
+].map(p=>({s:"아주대",to:"ask",...p})),
+// 서울대 (신청 대상: 서울대학교)
+...[
+{t:"대학원생 대학교원 임용 준비 프로그램",f:J,m:OFF,a:["2026-12-29","2027-01-04"],e:["2027-01-13","2027-01-15"],w:G+" 세션별 정원 50명입니다."},
+{t:"영어 스피치 & 프레젠테이션",f:L,m:ON,a:["2026-12-28","2027-01-21"],e:["2027-01-28","2027-02-02"],n:[46,50],w:G},
+{t:"대학원생 커리어 브랜딩 워크숍",f:J,m:OFF,a:["2026-12-28","2027-01-04"],e:["2027-01-08","2027-01-08"],w:G+" 정원 25명입니다."},
+{t:"기업탐방: 삼성바이오로직스",f:J,m:OFF,a:["2026-12-28","2027-01-06"]},
+{t:"동계 외국계 취업 역량 강화 캠프",f:J,m:MIX,a:["2026-12-28","2027-01-10"]},
+{t:"진로혼란 집단상담: 함께 나누고 돌아보는 나의 고민",f:M,m:OFF,a:["2026-12-23","2027-01-08"],w:"집단별 정원 10명입니다."},
+{t:"동계방학 NCS 필기 전형 대비 프로그램",f:J,m:ON,a:["2026-12-21","2027-01-07"],e:["2027-01-13","2027-01-31"],w:"100명을 선발합니다."},
+{t:"동계 SNU人 취업캠프",f:J,m:MIX,a:["2026-12-22","2027-01-03"]},
+{t:"외국인 유학생 진로탐색 집단상담: 한국에서 살아남기",f:M,m:ON,a:["2026-12-21","2027-01-08"],e:["2027-01-15","2027-01-26"],n:[2,10],w:"외국인 유학생 대상입니다."},
+{t:"음악을 만든 기계, 기계가 만든 음악: 오토마타에서 AI까지",f:A,m:OFF,a:["2026-12-19","2027-01-19"],e:["2027-01-20","2027-01-20"],n:[21,50]},
+{t:"외국인 학생 글쓰기 특강: K-POP과 K-드라마로 쓰는 한국어",f:L,m:ON,a:["2026-12-23","2027-01-10"],e:["2027-01-12","2027-01-14"],n:[6,100],w:"외국인 대학(원)생 대상입니다."},
+{t:"기업탐방: 국가정보원",f:J,m:OFF,a:["2026-12-21","2027-01-03"]},
+{t:"2027학년도 SNU 새내기 러닝캠프(정시)",f:E,m:OFF,a:["2027-02-10","2027-02-11"],e:["2027-02-15","2027-02-15"],n:[0,120],w:"기회균형선발특별전형 신입생 대상입니다."},
+{t:"알렉산더테크닉 1~2월(비대면)",f:M,m:ON,a:["2026-12-15","2027-01-05"],e:["2027-01-12","2027-02-23"],n:[45,60]},
+{t:"알렉산더테크닉 1~2월(대면)",f:M,m:OFF,a:["2026-12-15","2027-01-05"],e:["2027-01-14","2027-02-18"],n:[20,20]},
+{t:"Communicating with Empathy & Respect(평창캠퍼스)",f:M,m:OFF,a:["2026-12-11","2027-01-11"],e:["2027-01-20","2027-01-20"],n:[5,40],w:G},
+{t:"Language Characteristics and Common Errors in Research Papers",f:L,m:ON,a:["2026-12-10","2027-01-12"],e:["2027-01-15","2027-01-15"],n:[59,60]},
+{t:"영어 문단 쓰기 연습",f:L,m:ON,a:["2026-12-10","2027-01-05"],e:["2027-01-08","2027-01-08"],n:[60,60]},
+{t:"영어 문장 쓰기 연습",f:L,m:ON,a:["2026-12-10","2026-12-29"],e:["2027-01-04","2027-01-06"],n:[119,120]},
+{t:"짧은 소설 워크숍: 순간을 영원으로 바꾸기",f:E,m:OFF,a:["2026-12-16","2027-01-03"],e:["2027-01-06","2027-01-27"],n:[44,40]},
+{t:"이웃사랑 봉사 수기 공모전",f:E,a:["2026-12-08","2027-01-04"]},
+{t:"제45회 우수리포트 공모대회",f:E,a:["2026-12-07","2026-12-29"],n:[54,250]},
+{t:"SNUTI to Silicon Valley 동계 Field Trip 5차 사전교육",f:E,m:OFF,a:["2026-12-02","2027-01-13"],e:["2027-01-13","2027-01-13"]},
+{t:"ChatGPT Edu 활용 상시 공모전(12월)",f:A,a:["2026-12-01","2026-12-31"]},
+{t:"생활과학대학 학부생 연구인턴십",f:E,m:OFF,a:["2026-11-30","2027-02-14"],w:"생활과학대학 학부생 대상입니다."},
+{t:"파이썬을 활용한 기초 통계분석",f:A,m:ON,a:["2026-11-27","2027-01-03"],e:["2027-01-07","2027-01-08"],n:[50,40],w:G},
+{t:"질적연구 실습 워크숍: 인터뷰 설계부터 MAXQDA 분석까지",f:E,m:ON,a:["2026-11-27","2027-01-05"],e:["2027-01-12","2027-01-14"],n:[70,60],w:G},
+{t:"논문 쓰기의 첫걸음: 연구문제 설계부터 논문 작성까지",f:E,m:ON,a:["2026-11-27","2027-01-12"],e:["2027-01-19","2027-01-26"],n:[70,50],w:G},
+{t:"인문사회계 SSCI, A&HCI 해외학술지 투고전략",f:E,m:ON,a:["2026-11-27","2027-01-14"],e:["2027-01-21","2027-01-21"],n:[230,200]},
+{t:"이공계 SCIE 해외학술지 투고전략",f:E,m:ON,a:["2026-11-27","2027-01-14"],e:["2027-01-22","2027-01-22"],n:[109,200]},
+{t:"나는 어떻게 공부해야 할까?: SNU 진단검사",f:E,m:ON,a:["2026-10-02","2027-02-28"]}
+].map(p=>({s:"서울대",to:"only",...p})),
+// 고려대 (신청 학과·캠퍼스 제한이 적혀 있음)
+...[
+{t:"자율주행, 철강 제조 주제 AI 실전 심화 캠프",f:A,a:["2026-12-22T13:31","2027-01-01T00:00"],e:["2027-01-18","2027-01-28"],n:[0,25],w:"2~4학년 재학생 대상입니다."},
+{t:"YOU CAN 수준별 Python 프로그래밍",f:A,a:["2026-12-17T00:00","2027-01-11T23:59"],e:["2027-01-13","2027-01-15"],h:"14:00~17:00",n:[141,220]},
+{t:"Gemini를 통한 학업·연구 패러다임 전환과 활용법",f:A,a:["2026-12-16T00:00","2027-01-05T23:59"],e:["2027-01-07","2027-01-07"],h:"15:00~17:00",n:[202,215]},
+{t:"학술발표 역량 향상을 위한 생각정리 스피치",f:E,a:["2026-12-16T11:00","2027-01-04T00:00"],e:["2027-01-04","2027-01-04"],h:"14:00~16:00",n:[1,15],w:G},
+{t:"윈터 스쿨: 대학 건물 에너지(BEMS) 데이터분석 경진대회",f:A,a:["2026-12-15T12:00","2027-01-11T23:59"],e:["2027-01-18","2027-01-22"],w:"공과대학 학부생 대상입니다."},
+{t:"윈터 스쿨: 반도체 입문·기초와 심화교육",f:J,a:["2026-12-15T12:00","2027-01-11T23:59"],e:["2027-01-18","2027-01-29"],w:"공과대학 3학년 이상 대상입니다."},
+{t:"장애학생지원센터 서포터즈 모해 23기",f:E,a:["2026-12-10T00:00","2027-01-11T00:00"],e:["2027-02-01","2027-11-30"],n:[1,20]},
+{t:"제1회 Student Success Portfolio 공모전",f:J,a:["2026-11-30T13:45","2027-01-15T23:59"],n:[11,100],w:"2학년 이상 재학생 대상입니다."},
+{t:"KU 창업자문: 분야별 전문가 1:1 상담",f:V,a:["2026-03-06T00:00","2027-01-29T00:00"],e:["2026-03-06","2027-02-28"],n:[0,40]},
+{t:"학습유형검사",f:E,a:["2026-06-25T00:00","2027-02-28T00:00"],n:[223,500]},
+{t:"자기조절학습검사",f:E,m:ON,a:["2026-06-25T00:00","2027-02-28T00:00"],n:[160,500]}
+].map(p=>({s:"고려대",to:"only",...p})),
+// 숭실대
+{s:"숭실대",t:"실전 면접 역량강화 & 스피치 집중캠프",f:J,m:OFF,a:["2026-12-24T00:00","2027-01-17T00:00"],e:["2027-01-21","2027-01-21"],h:"10:00~17:00",n:[25,48],to:"only",w:"3학년 이상 재학생·졸업생 대상입니다.",u:SO+"038dee5d51bb442ca37b9ad926b1bf02"},
+{s:"숭실대",t:"SSU ON STAGE: 선후배 커리어 네트워크",f:J,m:OFF,a:["2026-12-21T16:00","2027-01-15T14:00"],e:["2027-01-16","2027-01-16"],h:"1회차 13:30, 2회차 15:30, 형남홀",to:"ask",w:"신청 신분에 일반인이 있지만 대상은 숭실대로 적혀 있습니다. 직무별 분반마다 20명입니다.",u:SO+"c0de4e6c9d3a94d4de178580a10e26dd"},
+{s:"숭실대",t:"동계방학 NCS 집중교육",f:J,m:ON,a:["2026-12-02T11:00","2027-01-05T12:00"],e:["2027-01-06","2027-01-29"],h:"실시간 강의 1/11~1/15 14:00~17:30",n:[168,80],to:"only",w:"대기 신청을 받고 있습니다(대기 정원 200명).",u:SO+"61c60ffd7675ecce3af1122799ee6b1b"},
+{s:"숭실대",t:"동계방학 GSAT 집중교육",f:J,m:ON,a:["2026-12-02T00:00","2026-12-30T12:00"],e:["2026-12-30","2027-01-31"],h:"실시간 강의 1/4~1/8 14:00~17:30",n:[149,120],to:"only",w:"대기 신청을 받고 있습니다(대기 정원 100명).",u:SO+"1109cdd9576fde6c92d30e95f4bb732a"},
+// 서울과기대
+...[
+{t:"동계 직무아카데미: 2차전지 실무",m:ON,e:["2027-01-07","2027-01-18"],h:"1/7, 1/11, 1/14, 1/18 19:30~22:00",u:ST+"1005352",w:"정원 30명이 찼습니다. 지역청년도 대상이니 타교생 대기가 되는지 문의하세요."},
+{t:"동계 직무아카데미: 디스플레이 실무",m:ON,e:["2027-01-08","2027-01-19"],h:"1/8, 1/12, 1/15, 1/19 19:00~21:30",u:ST+"1005353",w:"정원 30명이 찼습니다. 지역청년도 대상이니 타교생 대기가 되는지 문의하세요."},
+{t:"동계 직무아카데미: 제약바이오 실습",m:OFF,e:["2027-01-19","2027-01-21"],h:"10:00부터, 금천구 대성디폴리스",u:ST+"1005351",w:"정원 20명이 찼습니다. 지역청년도 대상이니 타교생 대기가 되는지 문의하세요."}
+].map(p=>({s:"서울과기대",f:J,a:["2026-12-15T10:00","2027-01-05T14:00"],full:1,to:"ask",...p})),
+// 한국외대
+{s:"한국외대",t:"EBS 현직 동문 특강: 취업 성공과 직장인 이야기",f:J,m:ON,a:["2026-12-23T00:00","2027-01-07T10:00"],e:["2027-01-07","2027-01-07"],h:"19:00부터 2시간",to:"only",w:"안내문에는 1/6 10:00 마감으로도 적혀 있습니다. 그 전에 신청하세요. 정원 300명입니다.",u:HU+"1006250"},
+{s:"한국외대",t:"겨울방학 진로 탐색 프로그램: 커리어 언박싱",f:J,m:ON,a:["2026-12-28","2027-01-08"],e:["2027-01-11","2027-01-29"],to:"only",w:"선착순 30명입니다.",u:HU+"1006251"},
+// 성균관대 (재맞고 정보방에서 옮김)
+{s:"성균관대",t:"겨울방학 외국계 취업역량강화 캠프",f:J,a:["2026-12-21","2027-01-08"],e:["2027-01-13","2027-01-19"],to:"ask",w:"마감 시각이 표시되지 않았습니다. 하루 먼저 신청하세요."},
+{s:"성균관대",t:"진로탐색시리즈 커리어 아카데미",f:J,a:["2026-12-17","2027-01-08"],e:["2027-01-05","2027-01-15"],to:"ask",w:"1/5에 교육이 시작됩니다. 그 전에 문의하세요."},
+{s:"성균관대",t:"겨울방학 취업특강",f:J,a:["2026-12-16","2027-01-11"],e:["2026-12-28","2027-01-15"],to:"ask",w:"이미 시작한 특강 시리즈입니다. 남은 회차를 확인하세요."},
+// 성신여대 (재맞고 정보방에서 옮김)
+{s:"성신여대",t:"대기업 직무적성검사 특강",f:J,m:ON,a:["2026-12-28","2027-01-15"],e:["2027-01-18","2027-01-21"],h:"10:30~16:30",to:"ask",w:"80% 이상 출석해야 수료됩니다.",u:SS+"5524"},
+{s:"성신여대",t:"공기업 한달완성반",f:J,m:OFF,a:["2026-12-28","2027-01-15"],e:["2027-01-25","2027-01-28"],h:"10:00~16:00, 수정관 504호",to:"ask",w:"교재비 2만 원이 있습니다.",u:SS+"5525"},
+{s:"성신여대",t:"외국계 취업 특강 Global edge – WEST Plus",f:J,m:OFF,a:["2026-12-24","2027-01-21"],e:["2027-01-21","2027-02-04"],h:"14:00~17:00, 5회, 성신관 601호",to:"ask",w:"다섯 번 모두 참석해야 합니다.",u:SS+"5607"},
+// 인천대 (상세 화면은 로그인이 필요해 목록으로 연결)
+...[
+{t:"2027년 개정 컴퓨터활용능력 대비: AI 신규 출제영역 특강",f:C,a:["2026-12-28","2027-01-12"],e:["2027-01-14","2027-01-14"],n:[40,50]},
+{t:"구글 AI 실전 프로토타이핑(K-Digital Credit)",f:A,a:["2026-12-28","2027-01-08"],e:["2027-01-08","2027-02-15"],n:[0,30]},
+{t:"반도체 SKILL-UP: 개발, 자동화, 데이터 분석(K-Digital Credit)",f:A,a:["2026-12-28","2027-01-08"],e:["2027-01-08","2027-02-15"],n:[0,90]},
+{t:"노션 기초부터 포트폴리오 제작까지",f:J,a:["2026-12-25","2027-01-14"],e:["2027-01-15","2027-01-15"],n:[19,30]},
+{t:"직무분석경진대회 본선 참관",f:J,a:["2026-12-23","2026-12-30"],e:["2026-12-30","2026-12-30"],n:[14,30]},
+{t:"제52회 ADsP 시험 대비반",f:C,a:["2026-12-14","2027-01-11"],e:["2027-01-11","2027-02-27"],n:[150,150]},
+{t:"대학원생 취업 준비 특강",f:J,a:["2026-12-09","2027-01-07"],e:["2027-01-11","2027-01-11"],n:[15,30],w:"학부생도 참여할 수 있습니다."},
+{t:"AI 취업 3부작 ① 채용 동향과 준비 전략",f:J,m:ON,a:["2026-12-07","2027-01-14"],e:["2027-01-14","2027-01-14"],h:"18:00~20:00",n:[29,30]},
+{t:"AI 취업 3부작 ② 이력서와 자소서 작성법",f:J,m:ON,a:["2026-12-07","2027-01-21"],e:["2027-01-21","2027-01-21"],h:"18:00~20:00",n:[34,40]},
+{t:"AI 취업 3부작 ③ 면접 준비 전략",f:J,m:ON,a:["2026-12-07","2027-01-28"],e:["2027-01-28","2027-01-28"],h:"18:00~20:00",n:[18,25]}
+].map(p=>({s:"인천대",to:"ask",...p})),
+// 대진대
+{s:"대진대",t:"전산회계 1급 취득과정",f:C,a:["2026-12-03","2026-12-31"],e:["2027-01-04","2027-01-22"],n:[29,20],to:"only",w:"대기 신청을 받고 있습니다."},
+{s:"대진대",t:"동문선배 온라인 Q&A 멘토링 선배로그Log",f:J,m:ON,a:["2026-11-01","2027-01-31"],e:["2026-11-01","2027-01-31"],n:[51,100],to:"only"}
+];
+// 누구나 듣는 무료 강의(한국기술교육대 STEP): h 학습시간, z 수료 점수. FREE_END가 지나면 숨깁니다
+const FREE_END="2027-02-28";
+const FREE=[
+{t:"사회초년 취업준비생을 위한 자기소개서 작성법",f:J,h:4,z:80,w:"합격 자소서의 공통점을 알고, 내 경험을 항목에 맞게 정리합니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3723&crsseqId=233287&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101730_21v1"},
+{t:"사회초년 취업준비생을 위한 필수 면접 전략",f:J,h:4,z:80,w:"인성, 직무, 토론 등 면접 유형별로 대응하는 법을 배웁니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3963&crsseqId=233286&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101624_21v1"},
+{t:"면접을 위한 첫인상, 첫 1분을 사로잡는 법",f:J,h:4,z:80,w:"태도, 표정, 시선과 1분 자기소개를 준비합니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3962&crsseqId=233777&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101607_21v1"},
+{t:"면접관 피셜, 블라인드 채용 면접문항 미리보기",f:J,h:4,z:80,w:"질문의 의도와 답변 예시를 보며 내 답변을 준비합니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=9333&crsseqId=233779&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202301661_23v1"},
+{t:"내게 딱 맞는 포트폴리오 작성법",f:J,h:4,z:80,w:"우수 사례를 보고 내 포트폴리오의 구성을 잡습니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3946&crsseqId=234312&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101595_21v1"},
+{t:"첫 사회생활, 진로설계로 시작할까요?",f:J,h:4,z:80,w:"적성을 알아보고 진로를 설계하는 방법을 배웁니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=4348&crsseqId=232144&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202200785_22v1"},
+{t:"취업정보 Pick: 경영·회계·사무 분야",f:J,h:6,z:80,w:"경영 관련 직무 전반과 필요한 역량을 알아봅니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3926&crsseqId=232126&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101540_21v1"},
+{t:"취업정보 Pick: 정보통신 분야",f:J,h:5,z:80,w:"개발 적성을 확인하고 IT 기업 취업 전략을 세웁니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3925&crsseqId=232122&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101532_21v1"},
+{t:"취업정보 Pick: 생산 분야",f:J,h:5,z:80,w:"제조업 생산 직무 지원자가 갖춰야 할 점을 알아봅니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3928&crsseqId=232124&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101560_21v1"},
+{t:"취업정보 Pick: 영업 분야",f:J,h:5,z:80,w:"영업의 세부 직무와 직무별 준비 전략을 알아봅니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3927&crsseqId=232123&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101554_21v1"},
+{t:"취업정보 Pick: 문화·예술·디자인 분야",f:J,h:5,z:80,w:"창작 콘텐츠 분야의 직무와 취업 정보를 알아봅니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=3943&crsseqId=232125&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202101567_21v1"},
+{t:"아는 만큼 보이는 금융권 취업 노하우",f:J,h:4,z:80,w:"금융회사의 종류와 직무, 자격증 준비법을 알아봅니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=4353&crsseqId=232907&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202200801_22v1"},
+{t:"AI 리터러시 기초",f:A,h:10,z:60,w:"AI의 원리와 윤리, 프롬프트 작성의 기초를 배웁니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=11824&crsseqId=236087&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202502733_25v1"},
+{t:"챗GPT 업무 활용법",f:A,h:4,z:80,w:"챗GPT의 기본 사용법과 업무 활용법을 배웁니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=9307&crsseqId=232147&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202301622_23v1"},
+{t:"ChatGPT 프롬프트 활용 첫걸음",f:A,h:12,z:60,w:"검색, 요약, 콘텐츠 작성에 맞는 프롬프트를 연습합니다. 난이도는 중급입니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=12573&crsseqId=241376&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202500553_26v1"},
+{t:"데이터 분석? ChatGPT가 도와줄게!",f:A,h:20,z:80,w:"코딩 경험이 없는 비전공자를 위한 데이터 분석 입문입니다.",u:"https://www.step.or.kr/portal/default/main/crsDetail.page?fromMain=Y&crscd=12488&crsseqId=241503&dgrId=1695&dgrSeCd=%EC%A6%89%EC%8B%9C&verCd=202501715_26v1"}
+];
+const SITES={
+"경기":[["가천대","https://wind.gachon.ac.kr/"],["강남대","https://career.kangnam.ac.kr/main.do"],["경기대","https://job.kyonggi.ac.kr/"],["단국대","https://youngwoong.dankook.ac.kr/"],["명지대","https://myicap.mju.ac.kr/"],["오산대","https://job.osan.ac.kr/main.php"],["을지대","https://job.eulji.ac.kr/index.html?menuno=5080"],["한국공학대","https://job.tukorea.ac.kr/"],["한국항공대","https://career.kau.ac.kr/"],["한신대","https://job.hs.ac.kr/"]],
+"인천":[["인하대","https://job.inha.ac.kr/"]],
+"서울":[["가톨릭대","https://job.catholic.ac.kr/"],["건국대","https://wein.konkuk.ac.kr/"],["광운대","https://job.kw.ac.kr/"],["국민대","https://career.kookmin.ac.kr/"],["덕성여대","https://job.duksung.ac.kr/"],["동국대","https://ddp.dongguk.edu/"],["상명대","https://www.smu.ac.kr/extracur/index.do"],["서강대","https://job.sogang.ac.kr/"],["서경대","https://job.skuniv.ac.kr/program-apply/"],["서울시립대","https://uostory.uos.ac.kr/main"],["세종대","https://do.sejong.ac.kr/"],["숙명여대","https://snowise.sookmyung.ac.kr/"],["이화여대","https://job.ewha.ac.kr/job/information/program02.do"],["중앙대","https://rainbow.cau.ac.kr/"],["한성대","https://hsportal.hansung.ac.kr/"]],
+"대전·충청":[["공주대","https://job.kongju.ac.kr/"],["목원대","https://job.mokwon.ac.kr/"],["서원대","https://career.seowon.ac.kr/"],["우송대","https://career.wsu.ac.kr/"],["건양대","https://job.konyang.ac.kr/"],["호서대","http://cando.hoseo.ac.kr/main/"],["선문대","https://job.sunmoon.ac.kr/"],["남서울대","https://job.nsu.ac.kr/main.do"],["한국기술교육대","https://job.koreatech.ac.kr/"],["세명대","https://job.semyung.ac.kr/"],["순천향대","https://homepage.sch.ac.kr/"],["청주대","https://www.cju.ac.kr/"],["한국교통대","https://www.ut.ac.kr/"],["배재대","https://www.pcu.ac.kr/"],["대전대","https://www.dju.ac.kr/"],["백석대","https://www.bu.ac.kr/"]],
+"대구·경북":[["경북대","https://www.knu.ac.kr/"],["계명대","https://jobcenter.kmu.ac.kr/"],["대구대","https://www.daegu.ac.kr/"],["대구가톨릭대","https://www.cu.ac.kr/"],["대구한의대","https://changeup.dhu.ac.kr/"],["국립경국대","https://www.gknu.ac.kr/"],["금오공대","https://www.kumoh.ac.kr/"],["한동대","https://www.handong.edu/"]],
+"부산·울산·경남":[["부산대","https://job.pusan.ac.kr/"],["부경대","https://www.pknu.ac.kr/"],["동아대","https://www.gocareerdonga.kr/"],["동의대","https://deuhome.deu.ac.kr/pluscenter/index.do"],["경성대","https://polaris.ks.ac.kr/"],["신라대","https://step.silla.ac.kr/"],["부산외대","https://job.bufs.ac.kr/global365"],["동명대","https://www.tu.ac.kr/tuhome/sub04_01.do"],["한국해양대","https://www.kmou.ac.kr/"],["창원대","https://career.changwon.ac.kr/"],["경남대","https://www.kyungnam.ac.kr/"],["인제대","https://job.inje.ac.kr/"]],
+"광주·전라":[["전남대","https://www.jnu.ac.kr/"],["조선대","https://www.chosun.ac.kr/"],["광주대","https://www.gwangju.ac.kr/"],["목포대","https://job.mokpo.ac.kr/"],["순천대","https://jobs.scnu.ac.kr/user/program/listUPRProgramAction.do"],["전북대","https://career.jbnu.ac.kr/career/index.do"],["전주대","https://job.jj.ac.kr/job/job/programs.do"],["원광대","https://career.wku.ac.kr/"],["우석대","https://career.woosuk.ac.kr/"],["군산대","https://www.kunsan.ac.kr/"]],
+"강원":[["강원대","https://job.kangwon.ac.kr/"],["한림대","https://job.hallym.ac.kr/"],["상지대","https://www.sangji.ac.kr/"],["가톨릭관동대","https://www.cku.ac.kr/"]],
+"제주":[["제주대","https://clip.jejunu.ac.kr/"]]
+};
+/* ===== 화면 동작 ===== */
+const $=i=>document.getElementById(i),DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ts=(s,end)=>Date.parse((s.length>10?s:s+(end?"T23:59":"T00:00"))+":00+09:00");
+const day=t=>Math.floor((t+9*36e5)/DAY);
+const md=s=>{const[y,m,d]=s.slice(0,10).split("-").map(Number);return `${m}/${d}(${"일월화수목금토"[new Date(y,m-1,d).getDay()]})`};
+// 0시 마감은 전날 24시로 보여 줍니다
+const midnight=s=>s.endsWith("T00:00");
+const dueDay=s=>day(ts(s,1)-(midnight(s)?1:0));
+const due=s=>{if(!midnight(s))return md(s)+(s.length>10?" "+s.slice(11):"");const d=new Date(ts(s)-1+9*36e5).toISOString();return md(d)+" 24:00"};
+const isFull=p=>p.full||(p.n&&p.n[0]>=p.n[1]);
+const st=(p,now)=>now>ts(p.a[1],1)+(p.a[1].length>10?0:59999)?3:now<ts(p.a[0])?1:isFull(p)?2:0;
+const flat=s=>s.toLowerCase().replace(/\s+/g,"");
+const TO={ok:"타교생 가능",ask:"타교생 확인 필요"};
+for(const p of PROGRAMS){const k=SCHOOLS[p.s];p.r=k.r;p.key=flat([p.s,k.full,k.r,p.t,p.f,p.m||"",p.m===MIX?"온라인오프라인대면":p.m===OFF?"대면":"",p.h||"",p.w||""].join("|"))}
+const get=()=>{try{const v=localStorage.getItem("mySchool");return v===null?"아주대":v}catch{return"아주대"}},put=v=>{try{localStorage.setItem("mySchool",v)}catch{}};
+const S={my:get(),w:"",all:false,f:"",r:"",m:"",s:"",c:false,o:"due",q:""};
+const OPT={f:[J,A,C,L,V,M,E],r:["서울","경기","인천","강원","대전·충청","대구·경북","부산·울산·경남","광주·전라"]};
+for(const p of FREE)p.key=flat(["STEP","한국기술교육대","무료","온라인",p.t,p.f,p.w].join("|"));
+const word=p=>S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>p.key.includes(w));
+const hit=p=>(!S.f||p.f===S.f)&&(!S.r||p.r===S.r)&&(!S.s||p.s===S.s)&&word(p);
+const shut=p=>S.my&&p.to==="only"&&p.s!==S.my; // 다른 학교 학생 전용
+const way=(p,m)=>!m||(m==="?"?!p.m:p.m===m||p.m===MIX);
+const side=(p,w)=>!w||(p.s===S.my)===(w==="our");
+const WHO=[["","전체"],["our","우리 학교"],["other","타학교"]];
+const TABS=[["","전체"],[ON,"온라인"],[OFF,"오프라인"],["?","방식 확인 필요"]];
+const card=(p,now)=>{
+ const k=st(p,now),n=dueDay(p.a[1])-day(now),sc=SCHOOLS[p.s];
+ const big=k===3?"마감":k===1?"예정":p.nd?"모집 중":n<=0?"오늘 마감":"D-"+n;
+ const sub=k===1?`${md(p.a[0])}${p.a[0].length>10?" "+p.a[0].slice(11):""}<br>신청 시작`:p.nd?"신청 마감<br>확인 필요":`${due(p.a[1])}<br>신청 마감`;
+ const run=p.e?md(p.e[0])+(p.e[1]!==p.e[0]?" ~ "+md(p.e[1]):""):"";
+ const rows=[["교육",[run,p.h&&esc(p.h)].filter(Boolean).join("<br>")||"신청 화면에서 확인"],["방식",p.m===MIX?"온라인·오프라인 함께":p.m||"신청 화면에서 확인"]];
+ if(p.n)rows.push(["정원",`${p.n[1]}명 중 ${p.n[0]}명 신청`]);
+ const tel=p.p||(p.to==="ask"&&p.s!==S.my&&sc.p);if(tel)rows.push(["문의",`<a href="tel:${tel}" style="color:inherit">${tel}</a>`]);
+ return `<li class="card"><div class="when"><div class="dd ${k===0&&n<=3&&!p.nd?"hot":k===3||k===1?"off":""}">${big}</div><div class="due">${sub}</div></div>
+<div><h3>${esc(p.t)}</h3><p class="sch"><b>${p.s}</b> <span>${p.r}, ${p.f}</span></p><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${p.w?`<p class="w">${esc(p.w)}</p>`:""}</div>
+<div class="act"><div class="to ${p.to}">${p.s===S.my?"우리 학교":p.to==="only"?p.s+" 학생만":TO[p.to]}</div><a class="go ${k===0?"":"sec"}" href="${esc(p.u||sc.u)}" target="_blank" rel="noopener" aria-label="${esc(p.s+" "+p.t)} ${p.u?"신청 화면":"목록에서 찾기"}, 새 창">${p.u?"신청 화면":"목록에서 찾기"}</a></div></li>`};
+const chips=()=>{for(const g of["f","r"])$(g).innerHTML=["",...OPT[g]].map(v=>`<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${S[g]===v}">${v||"전체"}</button>`).join("")};
+const draw=()=>{
+ const now=Date.now(),live=p=>S.c||st(p,now)<3,base=PROGRAMS.filter(hit),can=base.filter(p=>S.all||!shut(p)),open=can.filter(p=>side(p,S.w)),v=open.filter(p=>way(p,S.m));
+ const F=now<=ts(FREE_END,1)&&!S.r&&!S.s&&S.w!=="our"&&(!S.m||S.m===ON)?FREE.filter(p=>(!S.f||p.f===S.f)&&word(p)):[];
+ const g0=document.activeElement?.dataset?.g,foc=g0==="m";
+ $("w").hidden=!S.my;
+ $("w").innerHTML=WHO.map(([k,t])=>`<button type="button" data-g="w" data-v="${k}" aria-pressed="${S.w===k}">${t}<span>${can.filter(p=>side(p,k)&&live(p)).length}</span></button>`).join("");
+ if(g0==="w")document.querySelector(`#w [data-v="${S.w}"]`).focus();
+ $("m").innerHTML=TABS.map(([k,t])=>`<button type="button" data-g="m" data-v="${k}" aria-pressed="${S.m===k}">${t}<span>${open.filter(p=>way(p,k)&&live(p)).length}</span></button>`).join("");
+ if(foc)document.querySelector(`#m [data-v="${S.m}"]`).focus();
+ const hid=S.w==="our"?0:base.filter(p=>shut(p)&&live(p)&&way(p,S.m)).length,site=Object.values(SITES).flat().find(x=>x[0]===S.my);
+ const note=[site?`${S.my} 프로그램은 아직 담지 못했습니다. <a href="${esc(site[1])}" target="_blank" rel="noopener">${S.my} 비교과 사이트</a>에서 확인하세요.`:"",
+  hid?(S.all?`다른 학교 학생만 받는 프로그램 ${hid}개도 함께 보고 있습니다. <button class="line" data-all>다시 숨기기</button>`:`다른 학교 학생만 받는 프로그램 ${hid}개를 숨겼습니다. <button class="line" data-all>모두 보기</button>`):""].filter(Boolean);
+ $("msg").innerHTML=note.length?`<div class="msg">${note.join("<br>")}</div>`:"";
+ $("jump").hidden=!F.length;$("jump").textContent=`누구나 들을 수 있는 무료 강의 ${F.length}개 보기`;
+ $("free").innerHTML=F.length?`<h2>누구나 들을 수 있는 무료 온라인 강의 ${F.length}</h2><p class="msg">한국기술교육대학교 STEP의 강의입니다. 회원가입 후 수강신청하면 바로 들을 수 있습니다. ${md(FREE_END)}까지 신청할 수 있습니다.</p><ul>${F.map(p=>`<li class="card"><div class="when"><div class="dd">${p.h}시간</div><div class="due">${p.z}점 이상<br>수료</div></div><div><h3>${esc(p.t)}</h3><p class="sch"><b>STEP</b> <span>온라인, ${p.f}</span></p><p class="w">${esc(p.w)}</p></div><div class="act"><div class="to">누구나 신청</div><a class="go" href="${esc(p.u)}" target="_blank" rel="noopener" aria-label="${esc(p.t)} 강의 보기, 새 창">강의 보기</a></div></li>`).join("")}</ul>`:"";
+ const by=p=>S.o==="run"?(p.e?ts(p.e[0])+(ts(p.e[0],1)<now?1e13:0):Infinity):ts(p.a[1],1); // 이미 시작한 교육은 뒤로
+ const G4=["지금 신청할 수 있어요","곧 신청이 열려요","정원이 찼어요","신청이 끝났어요"].map((h,i)=>[h,v.filter(p=>st(p,now)===i).sort((a,b)=>{const g=p=>i===1&&S.o==="due"?ts(p.a[0]):by(p),x=g(a),y=g(b);return x===y?ts(a.a[1],1)-ts(b.a[1],1):x<y?-1:1})]);
+ if(!S.c)G4.pop();
+ const total=G4.reduce((s,g)=>s+g[1].length,0);
+ $("cnt").textContent=`프로그램 ${total}개`;
+ $("list").innerHTML=total?G4.filter(g=>g[1].length).map(([h,r])=>`<h2>${h} ${r.length}</h2><ul>${r.map(p=>card(p,now)).join("")}</ul>`).join(""):
+ `<div class="none"><b>맞는 프로그램이 없습니다.</b><p>${F.length?"대신 아래의 누구나 들을 수 있는 무료 강의를 확인해 보세요.":v.length?"조건에 맞는 프로그램이 모두 마감되었습니다. ‘마감된 프로그램도 보기’를 켜면 볼 수 있습니다.":"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
+ const on=["f","r","s","c"].filter(k=>S[k]).length;
+ $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
+};
+$("s").innerHTML='<option value="">전체 대학</option>'+Object.keys(SCHOOLS).sort((a,b)=>a.localeCompare(b,"ko")).map(k=>`<option>${k}</option>`).join("");
+const MY=[...Object.keys(SCHOOLS),...Object.values(SITES).flat().map(x=>x[0])].sort((a,b)=>a.localeCompare(b,"ko"));
+if(S.my&&S.my!=="기타"&&!MY.includes(S.my))S.my="";
+$("my").innerHTML='<option value="">고르지 않음</option>'+MY.map(k=>`<option>${k}</option>`).join("")+'<option value="기타">목록에 없는 학교</option>';$("my").value=S.my;
+$("sites").innerHTML=Object.entries(SITES).map(([r,l])=>`<h3>${r}</h3><div class="links">${l.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div>`).join("");
+const old=day(Date.now())-day(ts(CHECKED)),[cy,cm,cd]=CHECKED.split("-").map(Number);
+$("asof").textContent=`${Object.keys(SCHOOLS).length}개 대학의 프로그램을 ${cy}년 ${cm}월 ${cd}일에 확인했습니다. `+(old>14?`확인한 지 ${old}일이 지났으니 신청 화면을 꼭 확인하세요.`:"신청 인원과 일정은 바뀔 수 있습니다.");
+$("q").addEventListener("input",e=>{S.q=e.target.value;draw()});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if("all"in b.dataset){S.all=!S.all;draw();document.querySelector("[data-all]")?.focus();return}
+ if(b.dataset.g){S[b.dataset.g]=b.dataset.v;chips();draw();document.querySelector(`[data-g="${b.dataset.g}"][data-v="${b.dataset.v}"]`).focus()}
+ else if("reset"in b.dataset){Object.assign(S,{w:"",all:false,f:"",r:"",m:"",s:"",c:false,q:""});$("q").value="";$("s").value="";$("c").checked=false;chips();draw();if(!b.isConnected)$("q").focus()}
+ else if(b.id==="more"){const o=$("fs").classList.toggle("open");b.setAttribute("aria-expanded",o);$("moreI").textContent=o?"닫기":"열기"}
+});
+$("s").addEventListener("change",e=>{S.s=e.target.value;draw()});
+$("o").addEventListener("change",e=>{S.o=e.target.value;draw()});
+$("c").addEventListener("change",e=>{S.c=e.target.checked;draw()});
+$("my").addEventListener("change",e=>{S.my=e.target.value;S.all=false;S.w="";put(S.my);draw()});
+chips();draw();
+}
+</script>
+</body>
+</html>
