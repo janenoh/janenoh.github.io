@@ -536,8 +536,8 @@ const draw=()=>{
  if(g0==="w")document.querySelector(`#w [data-v="${S.w}"]`).focus();
  $("m").innerHTML=TABS.map(([k,t])=>`<button type="button" data-g="m" data-v="${k}" aria-pressed="${S.m===k}">${t}<span>${open.filter(p=>way(p,k)&&live(p)).length}</span></button>`).join("");
  if(foc)document.querySelector(`#m [data-v="${S.m}"]`).focus();
- const hid=S.w==="our"?0:base.filter(p=>shut(p)&&live(p)&&way(p,S.m)).length,site=Object.values(SITES).flat().find(x=>x[0]===S.my);
- const note=[site?`${S.my} 프로그램은 아직 담지 못했습니다. <a href="${esc(site[1])}" target="_blank" rel="noopener">${S.my} 비교과 사이트</a>에서 확인하세요.`:"",
+ const hid=S.w==="our"?0:base.filter(p=>shut(p)&&live(p)&&way(p,S.m)).length;
+ const note=[
   hid?(S.all?`다른 학교 학생만 받는 프로그램 ${hid}개도 함께 보고 있습니다. <button class="line" data-all>다시 숨기기</button>`:`다른 학교 학생만 받는 프로그램 ${hid}개를 숨겼습니다. <button class="line" data-all>모두 보기</button>`):""].filter(Boolean);
  $("msg").innerHTML=note.length?`<div class="msg">${note.join("<br>")}</div>`:"";
  const [rt,rl]=related(now);
@@ -556,8 +556,9 @@ const draw=()=>{
  $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
 };
 $("s").innerHTML='<option value="">전체 대학</option>'+Object.keys(SCHOOLS).sort((a,b)=>a.localeCompare(b,"ko")).map(k=>`<option>${k}</option>`).join("");
-const MY=[...Object.keys(SCHOOLS),...Object.values(SITES).flat().map(x=>x[0])].sort((a,b)=>a.localeCompare(b,"ko"));
-if(S.my&&S.my!=="기타"&&!MY.includes(S.my))S.my="";
+// 프로그램을 담은 대학만 고를 수 있습니다. 예전에 다른 대학을 골라 둔 사람은 "목록에 없는 학교"로 바뀝니다
+const MY=Object.keys(SCHOOLS).sort((a,b)=>a.localeCompare(b,"ko"));
+if(S.my&&!MY.includes(S.my))S.my="기타";
 $("my").innerHTML='<option value="">고르지 않음</option>'+MY.map(k=>`<option>${k}</option>`).join("")+'<option value="기타">목록에 없는 학교</option>';$("my").value=S.my;
 $("sites").innerHTML=Object.entries(SITES).map(([r,l])=>`<h3>${r}</h3><div class="links">${l.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div>`).join("");
 const AUTO={}; // 자동으로 확인한 대학: 날짜
