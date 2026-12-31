@@ -599,9 +599,9 @@ def gyeongsang():
 
 
 SOURCES = {"충북대": chungbuk, "영남대": yeungnam, "인천대": incheon, "서울대": snu, "고려대": korea, "한국외대": hufs, "숭실대": soongsil,
-           "서울과기대": seoultech, "한밭대": hanbat, "울산대": ulsan, "한라대": halla, "한남대": hannam}
-# 아래 두 곳은 PC에서는 읽히지만 GitHub 서버에서는 읽히지 않아 뺐습니다. 해결되면 SOURCES 로 옮기세요
-# 대진대(daejin): GitHub 서버에 응답하지 않음,  경상국립대(gyeongsang): tools/chain.pem 이 있어야 함
+           "서울과기대": seoultech, "한밭대": hanbat, "울산대": ulsan, "한라대": halla, "한남대": hannam, "경상국립대": gyeongsang}
+# 대진대(daejin)는 PC에서는 읽히지만 GitHub 서버에는 응답하지 않아 뺐습니다. 해결되면 SOURCES 로 옮기세요
+# 경상국립대(gyeongsang)는 tools/chain.pem 이 있어야 읽힙니다
 ONLY = {"서울대", "고려대", "한국외대"}  # 그 대학 학생만 신청할 수 있다고 적어 둔 곳
 
 
