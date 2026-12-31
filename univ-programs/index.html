@@ -85,7 +85,7 @@ h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01e
 .none{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 24px;margin-top:18px}
 .none b{font-size:19px}.none p{margin:6px 0 18px;color:var(--sub)}
 .tail{border-top:1px solid var(--line);padding:24px 0 32px}
-.tail p{margin:0;color:var(--sub)}
+.tail p{margin:0;color:var(--sub)}.tail .day{margin-top:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:860px){
 .wrap{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static;max-height:none;overflow:visible}
@@ -94,7 +94,7 @@ h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01e
 header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.pick button,.ck{min-height:44px}
 #way{margin:0 0 14px}#way legend{padding-left:0}#way .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#way button{flex-direction:column;justify-content:center;gap:0;min-height:52px;padding:4px 2px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);line-height:1.35;text-align:center}#way [aria-pressed=true]{background:var(--soft);border-color:var(--acc)}}
 @media(max-width:620px){
-.rel{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:9px -3px -3px}.rel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rel button{flex:1 0 auto;min-height:40px;padding:0 8px;font-size:14px;white-space:nowrap}
+.rel{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:9px -3px -3px}.rel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rel button{flex:none;min-height:34px;padding:0 clamp(8px,2.7vw,10px);font-size:13px;white-space:nowrap}
 .in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find>svg:not(.cat){left:17px}.find .cat{width:70px;right:10px;bottom:calc(100% - 6px)}h1{padding-right:84px}
 .card{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
 .when{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.due{margin:0;text-align:right}
@@ -110,8 +110,6 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 <div class="mine"><div><label for="my">대학교</label><select id="my"></select></div>
 <div><label for="etc">목록에 없나요?</label><select id="etc"></select><a class="visit" id="go" role="link" target="_blank" rel="noopener">사이트 열기</a></div></div>
 <dl class="info">
-<dt>안내</dt><dd>대학 공식 페이지가 아닙니다. 신청 전에 대학 안내를 확인하세요.</dd>
-<dt>확인한 날</dt><dd id="asof"></dd>
 <dt>없는 대학</dt><dd>로그인이 필요하거나 공개된 모집을 찾지 못한 곳입니다.</dd>
 </dl>
 </div></header>
@@ -137,7 +135,8 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 </section>
 </main>
 <section class="tail"><div class="in">
-<p><span id="cntS"></span>개 대학의 비교과 프로그램을 모아 둔 곳으로, 대학에서 운영하는 공식 페이지는 아닙니다. 신청하기 전에 대학 안내를 꼭 확인해 주세요.<span id="asofAll"></span></p>
+<p><span id="cntS"></span>개 대학의 비교과 프로그램을 모아 둔 곳으로, 대학에서 운영하는 공식 페이지는 아닙니다. 신청하기 전에 대학 안내를 꼭 확인해 주세요.</p>
+<p class="day">확인한 날: <span id="asof"></span><span id="asofAll"></span></p>
 </div></section>
 <script>
 {
@@ -619,7 +618,7 @@ const asof=()=>{
  // 위에는 날짜와 몇 곳인지만, 맨 아래에는 확인한 지 2주가 지난 대학이 있을 때만 이름을 적습니다
  $("asof").textContent=group(all).map(([d,l])=>`${md(d)} ${l.length}곳`).join(", ");
  $("cntS").textContent=all.length;
- $("asofAll").textContent=old.length?` ${old.join(", ")}: 확인한 지 2주가 지나 내용이 바뀌었을 수 있습니다.`:""};
+ $("asofAll").textContent=old.length?`. ${old.join(", ")}: 확인한 지 2주가 지나 내용이 바뀌었을 수 있습니다.`:""};
 asof();
 $("q").addEventListener("input",e=>{S.q=e.target.value;draw()});
 const cat=document.querySelector(".cat");cat.addEventListener("click",()=>{cat.classList.remove("hop");void cat.getBoundingClientRect();cat.classList.add("hop")});
