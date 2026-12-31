@@ -91,8 +91,10 @@ h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01e
 .wrap{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static;max-height:none;overflow:visible}
 #more{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 16px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);font-weight:600;cursor:pointer}
 #fs{display:none;padding-top:18px}#fs.open{display:block}
-header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.pick button,.ck{min-height:44px}}
+header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.pick button,.ck{min-height:44px}
+#way{margin:0 0 14px}#way legend{padding-left:0}#way .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#way button{flex-direction:column;justify-content:center;gap:0;min-height:52px;padding:4px 2px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);line-height:1.35;text-align:center}#way [aria-pressed=true]{background:var(--soft);border-color:var(--acc)}}
 @media(max-width:620px){
+.rel{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:9px -3px -3px}.rel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rel button{flex:1 0 auto;min-height:40px;padding:0 8px;font-size:14px;white-space:nowrap}
 .in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find>svg:not(.cat){left:17px}.find .cat{width:70px;right:10px;bottom:calc(100% - 6px)}h1{padding-right:84px}
 .card{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
 .when{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.due{margin:0;text-align:right}
@@ -120,7 +122,7 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 <fieldset><legend>보기</legend>
 <label class="ck"><input type="checkbox" id="k">타교생 가능만 보기<span id="kn"></span></label></fieldset>
 <fieldset><legend>분야</legend><div class="pick" id="f"></div></fieldset>
-<fieldset><legend>방식</legend><div class="pick" id="m"></div></fieldset>
+<fieldset id="way"><legend>방식</legend><div class="pick" id="m"></div></fieldset>
 <fieldset><label class="lb" for="r">지역</label><select id="r"></select></fieldset>
 <button class="line" data-reset>조건 지우기</button>
 </div>
@@ -527,7 +529,7 @@ const mine1=p=>pick()?p.s===pick():S.w!=="other"||p.s!==HOME;
 // 왼쪽에서 고르는 조건. ok는 원문에 타교생도 된다고 적힌 것만입니다
 const COND={f:(p,v=S.f)=>!v||p.f===v,r:(p,v=S.r)=>!v||p.r===v,m:(p,v=S.m)=>way(p,v),k:p=>!S.k||p.to==="ok"};
 const fit=(p,skip)=>Object.keys(COND).every(g=>g===skip||COND[g](p));
-const SIDE={f:[["","모든 분야"],...OPT.f.map(v=>[v,v])],m:[["","모든 방식"],[ON,ON],[OFF,OFF],["?","방식 확인 필요"]]};
+const SIDE={f:[["","모든 분야"],...OPT.f.map(v=>[v,v])],m:[["","모든 방식","전체"],[ON,ON],[OFF,OFF],["?","방식 확인 필요","확인 필요"]]};
 // 신청 기간이 끝난 것은 어디에도 나오지 않습니다. 정원이 찬 것은 "신청 중"의 맨 아래에 둡니다
 const WHEN=[["","신청 중"],["soon","곧 열려요"]];
 const inTab=(p,now,t=S.t)=>{const k=st(p,now);return t?k===1:k===0||k===2};
@@ -554,7 +556,10 @@ const related=now=>{
  if(r.length)return["연관 검색어",r];
  return!q||!pool.some(word)?["추천 검색어",live(FIRST)]:["",[]]};
 // 20개씩 보여 줍니다. PC는 쪽 번호로 넘기고, 휴대폰은 "더 보기"로 아래에 이어 붙입니다. 조건을 바꾸면 처음으로 돌아갑니다
-const PER=20,PHONE=matchMedia("(max-width:860px)");PHONE.addEventListener("change",()=>draw());
+const PHONE=matchMedia("(max-width:860px)"),PER=()=>PHONE.matches?15:20; // 한 번에 보여 주는 개수
+// 휴대폰에서는 '방식'을 접히는 칸 밖으로 꺼내 늘 보이게 합니다
+const putWay=()=>{const m=$("way");PHONE.matches?$("more").before(m):$("r").closest("fieldset").before(m)};
+putWay();PHONE.addEventListener("change",()=>{putWay();draw()});
 let page=1,sig="";
 const draw=()=>{
  const now_=JSON.stringify(S);if(now_!==sig){sig=now_;page=1}
@@ -566,7 +571,7 @@ const draw=()=>{
  $("t").innerHTML=WHEN.map(([k,t])=>`<button type="button" data-g="t" data-v="${k}" aria-pressed="${S.t===k}">${t}<span>${v.filter(p=>inTab(p,now,k)).length}</span></button>`).join("");
  const seen=found.filter(p=>live(p)&&mine1(p)&&(S.all||!shut(p)));
  for(const g in SIDE){const l=seen.filter(p=>fit(p,g));
-  $(g).innerHTML=SIDE[g].map(([v,t])=>`<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${S[g]===v}">${t}<span>${l.filter(p=>COND[g](p,v)).length}</span></button>`).join("")}
+  $(g).innerHTML=SIDE[g].map(([v,t,s])=>`<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${S[g]===v}">${PHONE.matches&&s||t}<span>${l.filter(p=>COND[g](p,v)).length}</span></button>`).join("")}
  const lr=seen.filter(p=>fit(p,"r"));
  $("r").innerHTML=["",...OPT.r].map(v=>`<option value="${v}">${v||"모든 지역"} (${lr.filter(p=>COND.r(p,v)).length})</option>`).join("");$("r").value=S.r;
  $("kn").textContent=seen.filter(p=>fit(p,"k")&&p.to==="ok").length;
@@ -584,16 +589,16 @@ const draw=()=>{
  const G4=(S.t?[["",1]]:[["지금 신청할 수 있어요",0],["정원이 찼어요",2]]).map(([h,i])=>[h,v.filter(p=>st(p,now)===i).sort((a,b)=>{const g=p=>i===1&&S.o==="due"?ts(p.a[0]):by(p),x=g(a),y=g(b);return x===y?ts(a.a[1],1)-ts(b.a[1],1):x<y?-1:1})]);
  const total=G4.reduce((s,g)=>s+g[1].length,0);
  const other=v.filter(p=>inTab(p,now,S.t?"":"soon")).length;
- const last=Math.max(1,Math.ceil(total/PER));page=Math.min(page,last);
- let from=PHONE.matches?0:(page-1)*PER,room=PHONE.matches?page*PER:PER; // 이 쪽에 들어갈 것만 묶음마다 잘라 냅니다
+ const last=Math.max(1,Math.ceil(total/PER()));page=Math.min(page,last);
+ let from=PHONE.matches?0:(page-1)*PER(),room=PHONE.matches?page*PER():PER(); // 이 쪽에 들어갈 것만 묶음마다 잘라 냅니다
  const cut=G4.map(([h,l])=>{const x=l.slice(from,from+room);from=Math.max(0,from-l.length);room-=x.length;return[h,l.length,x]}).filter(g=>g[2].length);
  $("cnt").textContent=`프로그램 ${total}개`+(last>1&&!PHONE.matches?`, ${last}쪽 중 ${page}쪽`:"");
  const a0=Math.max(1,Math.min(page-2,last-4)),nums=Array.from({length:Math.min(5,last)},(_,i)=>a0+i);
  $("pg").hidden=PHONE.matches?page===last:last<2;
- $("pg").innerHTML=PHONE.matches?`<button type="button" class="next" data-p="${page+1}">${Math.min(PER,total-page*PER)}개 더 보기<span>남은 ${total-page*PER}개</span></button>`:`<button type="button" data-p="${page-1}" ${page<2?"disabled":""}>이전</button>`+nums.map(i=>`<button type="button" data-p="${i}" aria-label="${i}쪽" ${i===page?'aria-current="page"':""}>${i}</button>`).join("")+`<button type="button" data-p="${page+1}" ${page===last?"disabled":""}>다음</button>`;
+ $("pg").innerHTML=PHONE.matches?`<button type="button" class="next" data-p="${page+1}">${Math.min(PER(),total-page*PER())}개 더 보기<span>남은 ${total-page*PER()}개</span></button>`:`<button type="button" data-p="${page-1}" ${page<2?"disabled":""}>이전</button>`+nums.map(i=>`<button type="button" data-p="${i}" aria-label="${i}쪽" ${i===page?'aria-current="page"':""}>${i}</button>`).join("")+`<button type="button" data-p="${page+1}" ${page===last?"disabled":""}>다음</button>`;
  $("list").innerHTML=total?cut.map(([h,n,x])=>`${h?`<h2>${h} ${n}</h2>`:""}<ul>${x.map(p=>card(p,now)).join("")}</ul>`).join(""):
  `<div class="none">${nap(CATS[CT])}<b>맞는 프로그램이 없습니다.</b><p>${other?`지금 ${S.t?"곧 열리는":"신청 중인"} 것은 없고, ‘${WHEN[S.t?0:1][1]}’에 ${other}개가 있습니다.`:pick()?`지금은 ${pick()} 프로그램만 보고 있습니다. 검색어를 줄이거나 ${S.my?"위쪽 ‘대학교’를 ‘전체’로 바꿔":"위쪽 ‘전체’ 탭을 눌러"} 보세요.`:"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
- const on=["f","r","m","k"].filter(k=>S[k]).length;
+ const on=["f","r","m","k"].filter(k=>S[k]&&!(k==="m"&&PHONE.matches)).length;
  $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
 };
 // 대학교는 둘 중 한 칸에서만 고릅니다: my는 프로그램을 담은 대학, etc는 담지 못한 대학(SITES)
