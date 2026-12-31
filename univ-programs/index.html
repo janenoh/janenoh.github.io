@@ -79,8 +79,8 @@ h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01e
 .go.sec{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .none{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 24px;margin-top:18px}
 .none b{font-size:19px}.none p{margin:6px 0 18px;color:var(--sub)}
-.tail{border-top:1px solid var(--line);padding:40px 0 56px}
-.tail p+p{margin-top:12px}.tail p{margin:0;color:var(--sub);max-width:62ch}
+.tail{border-top:1px solid var(--line);padding:24px 0 32px}
+.tail p{margin:0;color:var(--sub)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:860px){
 .wrap{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static;max-height:none;overflow:visible}
@@ -130,9 +130,7 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 </section>
 </main>
 <section class="tail"><div class="in">
-<p id="asofAll"></p>
-<p>목록에 없는 대학은 로그인이 필요하거나, 자동 수집을 막아 두었거나, 모집 중인 공개 프로그램을 찾지 못한 곳입니다.</p>
-<p>이 페이지는 여러 대학에 공개된 비교과 정보를 모아 정리한 것으로, 어느 대학의 공식 페이지도 아닙니다. 내용이 실제와 다를 수 있으며, 일정과 신청 자격은 각 대학의 안내가 기준입니다.</p>
+<p><span id="cntS"></span>개 대학의 비교과 프로그램을 모아 둔 곳으로, 대학에서 운영하는 공식 페이지는 아닙니다. 신청하기 전에 대학 안내를 꼭 확인해 주세요.<span id="asofAll"></span></p>
 </div></section>
 <script>
 {
@@ -572,12 +570,11 @@ const AUTO={},HAND={}; // 자동으로 확인한 대학, 직접 확인한 대학
 const asof=()=>{
  const all=Object.keys(SCHOOLS),when=s=>AUTO[s]||HAND[s]||CHECKED,today=day(Date.now());
  const group=l=>{const by={};for(const s of l)(by[when(s)]??=[]).push(s);return Object.entries(by).sort().reverse()};
- // 가장 최근 날짜는 몇 곳인지만, 그보다 늦은(수집에 실패한) 대학은 이름까지 적습니다
- const auto=group(all.filter(s=>AUTO[s])).map(([d,l],i)=>i?`${l.join(", ")}는 ${md(d)}에 확인한 내용입니다. `:`${all.length}개 대학 가운데 ${l.length}곳은 ${md(d)}에 자동으로 확인했습니다. `).join("");
- const hand=group(all.filter(s=>!AUTO[s])),old=hand.filter(([d])=>today-day(ts(d))>14).flatMap(x=>x[1]);
- // 위에는 날짜와 몇 곳인지만, 대학 이름은 맨 아래에 적습니다
+ const old=all.filter(s=>today-day(ts(when(s)))>14);
+ // 위에는 날짜와 몇 곳인지만, 맨 아래에는 확인한 지 2주가 지난 대학이 있을 때만 이름을 적습니다
  $("asof").textContent=group(all).map(([d,l])=>`${md(d)} ${l.length}곳`).join(", ");
- $("asofAll").textContent=auto+hand.map(([d,l])=>`${l.join(", ")}는 ${md(d)}에 직접 확인했습니다. `).join("")+(old.length?`${old.join(", ")}는 확인한 지 2주가 지났으니 신청 화면을 꼭 확인하세요.`:"신청 인원과 일정은 바뀔 수 있습니다.")};
+ $("cntS").textContent=all.length;
+ $("asofAll").textContent=old.length?` ${old.join(", ")}: 확인한 지 2주가 지나 내용이 바뀌었을 수 있습니다.`:""};
 asof();
 $("q").addEventListener("input",e=>{S.q=e.target.value;draw()});
 document.addEventListener("click",e=>{
