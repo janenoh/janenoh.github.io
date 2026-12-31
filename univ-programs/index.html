@@ -40,8 +40,10 @@ select{width:100%;height:46px;padding:0 10px;border:1px solid var(--ctl);border-
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;line-height:1.4;font-size:15px}
 .ck input{width:20px;height:20px;flex:none;accent-color:var(--btn)}
 .line{border:1px solid var(--ctl);background:transparent;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}
-.mine{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
-.mine label{font-weight:600}.mine select{width:auto;min-width:190px}
+.mine{display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap;margin-top:14px}
+.mine div{display:flex;align-items:center;gap:10px}.mine label{font-weight:600;white-space:nowrap}.mine select{width:190px}
+.open{display:flex;align-items:center;height:46px;padding:0 16px;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.open:not([href]){background:none;border:1px solid var(--ctl);color:var(--sub);cursor:not-allowed}
 .msg{margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--soft);font-size:15px}.msg a,.jump{color:var(--acc);font-weight:600}
 .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;border-radius:14px;background:var(--soft);margin-bottom:12px}
 .who button{min-height:52px;border:0;border-radius:10px;background:none;font-size:18px;font-weight:600;cursor:pointer;line-height:1.3}
@@ -75,12 +77,7 @@ dt{color:var(--sub)}dd{margin:0}
 .none{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 24px;margin-top:18px}
 .none b{font-size:19px}.none p{margin:6px 0 18px;color:var(--sub)}
 .tail{border-top:1px solid var(--line);padding:40px 0 56px}
-.tail h2{font-size:24px;color:var(--ink);margin:0 0 6px;letter-spacing:-.02em}
-.tail p{margin:0 0 20px;color:var(--sub);max-width:62ch}
-.tail h3{font-size:16px;margin:22px 0 8px}
-.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
-.links a{display:flex;align-items:center;min-height:46px;padding:6px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
-.links a:hover{border-color:var(--acc);color:var(--acc)}
+.tail p{margin:0;color:var(--sub);max-width:62ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:860px){
 .wrap{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static;max-height:none;overflow:visible}
@@ -91,7 +88,7 @@ header{padding:28px 0 18px}}
 .in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find svg{left:17px}
 .card{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
 .when{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.due{margin:0;text-align:right}
-.act{margin-top:4px}.who button{font-size:16px}.tabs button{font-size:15px}.tabs span{display:block;margin:0;font-size:14px}.mine select{flex:1}.links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.act{margin-top:4px}.who button{font-size:16px}.tabs button{font-size:15px}.tabs span{display:block;margin:0;font-size:14px}.mine div{width:100%;flex-wrap:wrap}.mine label{width:100%}.mine select{flex:1}.mine{gap:14px}}
 </style>
 </head>
 <body>
@@ -100,7 +97,9 @@ header{padding:28px 0 18px}}
 <div class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
 <label class="sr" for="q">프로그램 검색</label><input id="q" type="search" autocomplete="off" placeholder="프로그램, 대학, 분야로 검색"></div>
 <div class="rel" id="rel" role="group" aria-label="연관 검색어" tabindex="-1"></div>
-<div class="mine"><label for="my">내 학교</label><select id="my"></select></div>
+<div class="mine"><div><label for="my">대학교</label><select id="my"></select></div>
+<div><label for="etc">목록에 없나요?</label><select id="etc"></select><a class="open" id="go" role="link" target="_blank" rel="noopener">사이트 열기</a></div></div>
+<p class="asof">* 목록에 없는 대학은 로그인이 필요하거나, 자동 수집을 막아 두었거나, 모집 중인 공개 프로그램을 찾지 못한 곳입니다.</p>
 <p class="asof" id="asof"></p>
 <p class="asof" style="margin-top:4px">대학이 운영하는 공식 페이지가 아닙니다. 신청 전에 각 대학의 안내를 꼭 확인하세요.</p>
 </div></header>
@@ -127,10 +126,7 @@ header{padding:28px 0 18px}}
 </section>
 </main>
 <section class="tail"><div class="in">
-<h2>대학별 비교과 사이트</h2>
-<p>아래 대학은 로그인이 필요하거나 자동 수집을 막아 두었거나 지금 모집 중인 공개 프로그램을 찾지 못해 검색 결과에 담지 못했습니다. 일부는 대학 첫 화면으로 연결됩니다. 각 사이트에서 직접 확인하세요.</p>
-<div id="sites"></div>
-<p style="margin-top:32px">이 페이지는 여러 대학에 공개된 비교과 정보를 모아 정리한 것으로, 어느 대학의 공식 페이지도 아닙니다. 내용이 실제와 다를 수 있으며, 일정과 신청 자격은 각 대학의 안내가 기준입니다.</p>
+<p>이 페이지는 여러 대학에 공개된 비교과 정보를 모아 정리한 것으로, 어느 대학의 공식 페이지도 아닙니다. 내용이 실제와 다를 수 있으며, 일정과 신청 자격은 각 대학의 안내가 기준입니다.</p>
 </div></section>
 <script>
 {
@@ -531,7 +527,7 @@ const draw=()=>{
  const now=Date.now(),live=p=>S.c||st(p,now)<3,base=PROGRAMS.filter(hit),can=base.filter(p=>S.all||!shut(p)),open=can.filter(p=>side(p,S.w)),v=open.filter(p=>way(p,S.m));
  const F=now<=ts(FREE_END,1)&&!S.r&&!S.s&&S.w!=="our"&&(!S.m||S.m===ON)?FREE.filter(p=>(!S.f||p.f===S.f)&&word(p)):[];
  const g0=document.activeElement?.dataset?.g,foc=g0==="m";
- $("w").hidden=!S.my;
+ $("w").hidden=!SCHOOLS[S.my];
  $("w").innerHTML=WHO.map(([k,t])=>`<button type="button" data-g="w" data-v="${k}" aria-pressed="${S.w===k}">${t}<span>${can.filter(p=>side(p,k)&&live(p)).length}</span></button>`).join("");
  if(g0==="w")document.querySelector(`#w [data-v="${S.w}"]`).focus();
  $("m").innerHTML=TABS.map(([k,t])=>`<button type="button" data-g="m" data-v="${k}" aria-pressed="${S.m===k}">${t}<span>${open.filter(p=>way(p,k)&&live(p)).length}</span></button>`).join("");
@@ -556,11 +552,16 @@ const draw=()=>{
  $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
 };
 $("s").innerHTML='<option value="">전체 대학</option>'+Object.keys(SCHOOLS).sort((a,b)=>a.localeCompare(b,"ko")).map(k=>`<option>${k}</option>`).join("");
-// 프로그램을 담은 대학만 고를 수 있습니다. 예전에 다른 대학을 골라 둔 사람은 "목록에 없는 학교"로 바뀝니다
-const MY=Object.keys(SCHOOLS).sort((a,b)=>a.localeCompare(b,"ko"));
-if(S.my&&!MY.includes(S.my))S.my="기타";
-$("my").innerHTML='<option value="">고르지 않음</option>'+MY.map(k=>`<option>${k}</option>`).join("")+'<option value="기타">목록에 없는 학교</option>';$("my").value=S.my;
-$("sites").innerHTML=Object.entries(SITES).map(([r,l])=>`<h3>${r}</h3><div class="links">${l.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div>`).join("");
+// 다니는 대학교는 둘 중 한 칸에서만 고릅니다: my는 프로그램을 담은 대학, etc는 담지 못한 대학(SITES)
+const ko=l=>[...l].sort((a,b)=>a.localeCompare(b,"ko")),SITE=Object.fromEntries(Object.values(SITES).flat());
+if(!SCHOOLS[S.my]&&!SITE[S.my])S.my="";
+$("my").innerHTML='<option value="">고르지 않음</option>'+ko(Object.keys(SCHOOLS)).map(k=>`<option>${k}</option>`).join("");
+$("etc").innerHTML='<option value="">대학 고르기</option>'+Object.entries(SITES).map(([r,l])=>`<optgroup label="${r}">${ko(l.map(x=>x[0])).map(k=>`<option>${k}</option>`).join("")}</optgroup>`).join("");
+const school=()=>{
+ const u=SITE[S.my],g=$("go");$("my").value=SCHOOLS[S.my]?S.my:"";$("etc").value=u?S.my:"";
+ if(u){g.href=u;g.removeAttribute("aria-disabled");g.setAttribute("aria-label",S.my+" 사이트 열기, 새 창")}
+ else{g.removeAttribute("href");g.setAttribute("aria-disabled","true");g.removeAttribute("aria-label")}};
+school();
 const AUTO={}; // 자동으로 확인한 대학: 날짜
 const asof=()=>{
  const old=day(Date.now())-day(ts(CHECKED)),all=Object.keys(SCHOOLS),hand=all.filter(s=>!AUTO[s]),by={};
@@ -581,7 +582,7 @@ document.addEventListener("click",e=>{
 $("s").addEventListener("change",e=>{S.s=e.target.value;draw()});
 $("o").addEventListener("change",e=>{S.o=e.target.value;draw()});
 $("c").addEventListener("change",e=>{S.c=e.target.checked;draw()});
-$("my").addEventListener("change",e=>{S.my=e.target.value;S.all=false;S.w="";put(S.my);draw()});
+for(const k of["my","etc"])$(k).addEventListener("change",e=>{S.my=e.target.value;S.all=false;S.w="";put(S.my);school();draw()});
 chips();draw();
 // 자동으로 모은 결과가 있으면 그 대학의 프로그램을 통째로 바꿉니다
 const okItem=p=>p&&typeof p.t==="string"&&OPT.f.includes(p.f)&&(!p.m||[ON,OFF,MIX].includes(p.m))&&["ok","ask","only"].includes(p.to)&&Array.isArray(p.a)&&p.a.length===2&&p.a.every(d=>!isNaN(ts(d)))&&(!p.u||p.u.startsWith("https://"))&&(!p.p||/^[\d-]+$/.test(p.p));
