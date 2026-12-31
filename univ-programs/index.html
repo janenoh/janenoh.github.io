@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>전국 대학 비교과 찾기</title>
+<title>전국 대학교 비교과 프로그램 찾기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="전국 대학의 비교과 프로그램을 한곳에서 검색하고 신청 화면으로 이동합니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -18,7 +18,12 @@ button,select,input{font:inherit;color:inherit}
 header{padding:44px 0 26px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.25;letter-spacing:-.025em;margin:0 0 20px;font-weight:700}
 .find{position:relative}
-.find svg{position:absolute;left:20px;top:50%;translate:0 -50%;pointer-events:none;color:var(--acc)}
+.find .cat{position:absolute;right:26px;left:auto;top:auto;bottom:calc(100% - 9px);width:104px;translate:none;z-index:1;overflow:visible;cursor:pointer}.cat,.nap{filter:drop-shadow(0 0 1.5px light-dark(transparent,#fff9))}.nap{width:130px;display:block;margin:0 auto 10px}.none{text-align:center}
+.cat .tl{transform-origin:84px 74px;animation:tl 2.8s ease-in-out infinite alternate}.cat .hd{transform-origin:54px 62px;animation:hd 7s ease-in-out infinite}.cat.hop{animation:hop .55s ease-out}.nap{transform-origin:50% 95%;animation:nap 3.4s ease-in-out infinite alternate}
+@keyframes hd{0%,55%,90%,100%{rotate:0deg}62%,82%{rotate:-9deg}}@keyframes hop{35%{translate:0 -20px}70%{translate:0 0}84%{translate:0 -5px}}@keyframes nap{to{scale:1.02 1.06}}
+.cat .ey{transform-origin:54px 39px;animation:ey 5s infinite}
+@keyframes tl{to{rotate:9deg}}@keyframes ey{0%,95%,100%{scale:1}97.5%{scale:1 .1}}@media(prefers-reduced-motion:reduce){.cat,.cat *,.nap{animation:none!important}}
+.find>svg:not(.cat){position:absolute;left:20px;top:50%;translate:0 -50%;pointer-events:none;color:var(--acc)}
 #q{width:100%;height:64px;padding:0 20px 0 56px;border:2px solid var(--acc);border-radius:14px;background:var(--card);font-size:18px}
 #q::placeholder{color:var(--sub);opacity:1}
 #q:focus{outline:3px solid var(--acc);outline-offset:2px}
@@ -88,7 +93,7 @@ h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01e
 #fs{display:none;padding-top:18px}#fs.open{display:block}
 header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.pick button,.ck{min-height:44px}}
 @media(max-width:620px){
-.in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find svg{left:17px}
+.in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find>svg:not(.cat){left:17px}.find .cat{width:70px;right:10px;bottom:calc(100% - 6px)}h1{padding-right:84px}
 .card{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
 .when{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.due{margin:0;text-align:right}
 .act{margin-top:4px;flex-direction:row;align-items:center}.act>*{flex:1}.who button{font-size:16px;padding:6px 2px}.who span{display:block;margin:0;font-size:14px}.mine div{width:100%;flex-wrap:wrap}.mine label{width:100%}.mine select{flex:1}.mine{gap:14px}}
@@ -96,7 +101,7 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 </head>
 <body>
 <header><div class="in">
-<h1>전국 대학 비교과 찾기</h1>
+<h1>전국 대학교 비교과 프로그램 찾기</h1>
 <div class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
 <label class="sr" for="q">프로그램 검색</label><input id="q" type="search" autocomplete="off" placeholder="프로그램, 대학, 분야로 검색"></div>
 <div class="rel" id="rel" role="group" aria-label="연관 검색어" tabindex="-1"></div>
@@ -480,6 +485,27 @@ const word=p=>has(p,W);
 const shut=p=>S.my&&p.to==="only"&&p.s!==S.my; // 다른 학교 학생 전용
 const way=(p,m)=>!m||(m==="?"?!p.m:p.m===m||p.m===MIX);
 // 대학교를 고르면 그 대학 프로그램만 보여 줍니다
+/* ===== 고양이: 들어올 때마다 여섯 마리 가운데 한 마리가 나옵니다(바로 앞에 나온 고양이는 빼고). 직접 그린 그림입니다 =====
+b 몸, d 귀와 꼬리, m 입가와 발, e 귀 안쪽, w 수염, l 입, n 코, st 줄무늬, eye 눈, hx 얼굴 무늬, bx 몸 무늬, nx 잘 때 무늬, cap 학사모, line 선 그림 */
+const CATS=(()=>{
+ const dot='<g fill="#2b2320"><ellipse cx="41" cy="39" rx="4" ry="5"/><ellipse cx="67" cy="39" rx="4" ry="5"/></g><g fill="#fff"><circle cx="42.4" cy="37.2" r="1.4"/><circle cx="68.4" cy="37.2" r="1.4"/></g>';
+ const two=(rx,ry,c,r2,y2,k)=>[41,67].map(x=>`<ellipse cx="${x}" cy="39" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="${x}" cy="39" rx="${r2}" ry="${y2}" fill="${k}"/>`).join("");
+ const cheese={b:"#f6b265",d:"#f0a04b",m:"#fff6ea",e:"#ffd3c4",w:"#b9722c",l:"#2b2320",n:"#e5786d",eye:dot,blush:1};
+ return[{...cheese,name:"치즈",st:"#d98630"},{...cheese,name:"학사모",cap:1},
+ {name:"까만",b:"#2b3036",d:"#1f2328",m:"#3a4047",e:"#6b5560",w:"#8d969e",l:"#c9d0d6",n:"#d98a8a",eye:two(5.6,6,"#ffd34d",2,5,"#15181c")},
+ {name:"삼색",b:"#fffaf2",d:"#f0a04b",m:"#fffaf2",e:"#ffd3c4",w:"#a08f80",l:"#2b2320",n:"#e5786d",eye:dot,blush:1,rim:"#d9cbb8",
+  hx:'<path d="M22.500 34C24 21 37 13 50 13.200c2 9-3 20-12 23-6 2-12 1-15.500-2.200z" fill="#f0a04b"/><path d="M62 14c13 3 23 13 24 24-6 4-14 2-19-4-5-6-7-13-5-20z" fill="#4a3f3a"/>',
+  bx:'<path d="M70 50c12 5 19 16 20 34H76c-8-10-10-22-6-34z" fill="#f0a04b"/>',nx:'<path d="M62 26c14-3 26 0 30 6-4 9-24 9-30-6z" fill="#4a3f3a"/><path d="M96 29c14 4 21 12 20 20-10 0-22-8-20-20z" fill="#f0a04b"/>'},
+ {name:"선",b:"#fff",d:"#fff",m:"none",e:"none",w:"#2f3b36",l:"#2f3b36",n:"#2f3b36",line:"#2f3b36",blush:1,eye:'<g fill="#2f3b36"><circle cx="41" cy="40" r="2.8"/><circle cx="67" cy="40" r="2.8"/></g>'},
+ {name:"샴",b:"#f3e3cd",d:"#6b5248",m:"#7a5f53",e:"#a58474",w:"#8a7568",l:"#f3e3cd",n:"#3d2e28",paw:"#6b5248",eye:two(5,5.4,"#5aa9e6",2.6,2.6,"#1d2833"),hx:'<ellipse cx="54" cy="45" rx="21" ry="17" fill="#c9ab93" opacity=".7"/>'}]})();
+const CAP='<path d="M35 13v9q19 9 38 0v-9z" fill="#0a4a37"/><path d="M54-5 88 8 54 21 20 8z" fill="#0a6148"/><path d="M54 8 82 11v14" fill="none" stroke="#f2c230" stroke-width="2" stroke-linecap="round"/><circle cx="82" cy="27" r="3.4" fill="#f2c230"/>';
+const BLUSH='<g fill="#ff9d86" opacity=".5"><circle cx="34" cy="48" r="4"/><circle cx="74" cy="48" r="4"/></g>';
+const rim=c=>c.line?` stroke="${c.line}" stroke-width="2.400" stroke-linejoin="round"`:c.rim?` stroke="${c.rim}" stroke-width="1"`:"";
+const tail=(c,d)=>(c.line?`<path d="${d}" fill="none" stroke="${c.line}" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5.400" stroke-linecap="round"/>`:`<path d="${d}" fill="none" stroke="${c.d}" stroke-width="9" stroke-linecap="round"/>`);
+const sit=c=>`<svg class="cat" viewBox="0 0 120 92" aria-hidden="true"><g class="tl">${tail(c,"M84 74c20 4 30-8 25-22-3-9-12-7-10 0")}</g><path d="M22 84c0-26 12-38 32-38s36 12 36 38z" fill="${c.b}"${rim(c)}/>${c.bx||""}<g class="hd"><path d="M27 32 25 7q0-4 4-2l17 13zM81 32l2-25q0-4-4-2L62 18z" fill="${c.d}"${rim(c)}/><path d="m31 24-1-12 9 8zM77 24l1-12-9 8z" fill="${c.e}"/><ellipse cx="54" cy="39" rx="32" ry="26" fill="${c.b}"${rim(c)}/>${c.hx||""}${c.st?`<path d="M54 14v10M45 16l2 8M63 16l-2 8" stroke="${c.st}" stroke-width="3.6" stroke-linecap="round"/>`:""}<ellipse cx="54" cy="50" rx="14" ry="10" fill="${c.m}"/><g class="ey">${c.eye}</g><path d="M51 45h6l-3 3.4z" fill="${c.n}"/><path d="M54 48.500c0 4-6 5-7 1.500M54 48.500c0 4 6 5 7 1.500" fill="none" stroke="${c.l}" stroke-width="1.700" stroke-linecap="round"/><path d="M31 46l-13-2M31 50l-12 3M77 46l13-2M77 50l12 3" stroke="${c.w}" stroke-width="1.500" stroke-linecap="round"/>${c.blush?BLUSH:""}${c.cap?CAP:""}</g>${[33,59].map(x=>`<rect x="${x}" y="74" width="16" height="16" rx="8" fill="${c.line?"#fff":c.paw||c.m}"${rim(c)}/>`).join("")}<path d="M39 84v4M43 84v4M65 84v4M69 84v4" stroke="#0003" stroke-width="1.500" stroke-linecap="round"/></svg>`;
+const nap=c=>`<svg class="nap" viewBox="0 0 130 70" aria-hidden="true"><ellipse cx="70" cy="46" rx="46" ry="21" fill="${c.b}"${rim(c)}/>${c.nx||""}${c.st?`<path d="M72 26v9M84 27v9M96 31l-2 8" stroke="${c.st}" stroke-width="4" stroke-linecap="round"/>`:""}${tail(c,"M112 54c6 12-22 14-46 11")}<path d="m15 34 1-14 12 8zM52 34l1-14-13 8z" fill="${c.d}"${rim(c)}/><ellipse cx="34" cy="45" rx="23" ry="18" fill="${c.b}"${rim(c)}/>${c.name==="샴"?'<ellipse cx="34" cy="49" rx="14" ry="11" fill="#c9ab93"/>':c.name==="삼색"?'<path d="M12 42c1-8 9-14 19-15 1 6-2 13-8 15-4 1-8 1-11 0z" fill="#f0a04b"/>':""}<path d="M20 44q4 4 8 0M40 44q4 4 8 0" fill="none" stroke="${c.name==="까만"?"#ffd34d":"#2b2320"}" stroke-width="2" stroke-linecap="round"/><path d="M31.500 49h5L34 52z" fill="${c.n}"/>${c.cap?`<g transform="translate(7 19) scale(.5)">${CAP}</g>`:""}<g font-weight="700" fill="#8a9a91"><text x="62" y="16" font-size="15">z</text><text x="74" y="11" font-size="11">z</text></g></svg>`;
+let CT=0;try{const last=localStorage.getItem("cat");const l=CATS.map((_,i)=>i).filter(i=>String(i)!==last);CT=l[Math.floor(Math.random()*l.length)];localStorage.setItem("cat",CT)}catch{CT=Math.floor(Math.random()*CATS.length)}
+document.querySelector(".find").insertAdjacentHTML("afterbegin",sit(CATS[CT]));
 // 고르지 않았을 때만 전체 / 아주대학교 / 타학교 탭이 나옵니다
 const HOME="아주대",WHO=[["","전체"],["our","아주대학교"],["other","타학교"]];
 const pick=()=>SCHOOLS[S.my]?S.my:S.w==="our"?HOME:"";
@@ -552,7 +578,7 @@ const draw=()=>{
  $("pg").hidden=PHONE.matches?page===last:last<2;
  $("pg").innerHTML=PHONE.matches?`<button type="button" class="next" data-p="${page+1}">${Math.min(PER,total-page*PER)}개 더 보기<span>남은 ${total-page*PER}개</span></button>`:`<button type="button" data-p="${page-1}" ${page<2?"disabled":""}>이전</button>`+nums.map(i=>`<button type="button" data-p="${i}" aria-label="${i}쪽" ${i===page?'aria-current="page"':""}>${i}</button>`).join("")+`<button type="button" data-p="${page+1}" ${page===last?"disabled":""}>다음</button>`;
  $("list").innerHTML=total?cut.map(([h,n,x])=>`${h?`<h2>${h} ${n}</h2>`:""}<ul>${x.map(p=>card(p,now)).join("")}</ul>`).join(""):
- `<div class="none"><b>맞는 프로그램이 없습니다.</b><p>${other?`지금 ${S.t?"곧 열리는":"신청 중인"} 것은 없고, ‘${WHEN[S.t?0:1][1]}’에 ${other}개가 있습니다.`:pick()?`지금은 ${pick()} 프로그램만 보고 있습니다. 검색어를 줄이거나 ${S.my?"위쪽 ‘대학교’를 ‘전체’로 바꿔":"위쪽 ‘전체’ 탭을 눌러"} 보세요.`:"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
+ `<div class="none">${nap(CATS[CT])}<b>맞는 프로그램이 없습니다.</b><p>${other?`지금 ${S.t?"곧 열리는":"신청 중인"} 것은 없고, ‘${WHEN[S.t?0:1][1]}’에 ${other}개가 있습니다.`:pick()?`지금은 ${pick()} 프로그램만 보고 있습니다. 검색어를 줄이거나 ${S.my?"위쪽 ‘대학교’를 ‘전체’로 바꿔":"위쪽 ‘전체’ 탭을 눌러"} 보세요.`:"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
  const on=["f","r","m","k"].filter(k=>S[k]).length;
  $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
 };
@@ -577,6 +603,7 @@ const asof=()=>{
  $("asofAll").textContent=old.length?` ${old.join(", ")}: 확인한 지 2주가 지나 내용이 바뀌었을 수 있습니다.`:""};
 asof();
 $("q").addEventListener("input",e=>{S.q=e.target.value;draw()});
+const cat=document.querySelector(".cat");cat.addEventListener("click",()=>{cat.classList.remove("hop");void cat.getBoundingClientRect();cat.classList.add("hop")});
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.q){S.q=$("q").value=b.dataset.q;draw();if(!$("rel").hidden)$("rel").focus({preventScroll:true});return}
