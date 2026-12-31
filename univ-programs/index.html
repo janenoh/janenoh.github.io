@@ -552,14 +552,14 @@ const draw=()=>{
  $("pg").hidden=PHONE.matches?page===last:last<2;
  $("pg").innerHTML=PHONE.matches?`<button type="button" class="next" data-p="${page+1}">${Math.min(PER,total-page*PER)}개 더 보기<span>남은 ${total-page*PER}개</span></button>`:`<button type="button" data-p="${page-1}" ${page<2?"disabled":""}>이전</button>`+nums.map(i=>`<button type="button" data-p="${i}" aria-label="${i}쪽" ${i===page?'aria-current="page"':""}>${i}</button>`).join("")+`<button type="button" data-p="${page+1}" ${page===last?"disabled":""}>다음</button>`;
  $("list").innerHTML=total?cut.map(([h,n,x])=>`${h?`<h2>${h} ${n}</h2>`:""}<ul>${x.map(p=>card(p,now)).join("")}</ul>`).join(""):
- `<div class="none"><b>맞는 프로그램이 없습니다.</b><p>${other?`지금 ${S.t?"곧 열리는":"신청 중인"} 것은 없고, ‘${WHEN[S.t?0:1][1]}’에 ${other}개가 있습니다.`:pick()?`지금은 ${pick()} 프로그램만 보고 있습니다. 검색어를 줄이거나 ${S.my?"위쪽 ‘대학교’를 ‘고르지 않음’으로 바꿔":"위쪽 ‘전체’ 탭을 눌러"} 보세요.`:"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
+ `<div class="none"><b>맞는 프로그램이 없습니다.</b><p>${other?`지금 ${S.t?"곧 열리는":"신청 중인"} 것은 없고, ‘${WHEN[S.t?0:1][1]}’에 ${other}개가 있습니다.`:pick()?`지금은 ${pick()} 프로그램만 보고 있습니다. 검색어를 줄이거나 ${S.my?"위쪽 ‘대학교’를 ‘전체’로 바꿔":"위쪽 ‘전체’ 탭을 눌러"} 보세요.`:"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
  const on=["f","r","m","k"].filter(k=>S[k]).length;
  $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
 };
 // 대학교는 둘 중 한 칸에서만 고릅니다: my는 프로그램을 담은 대학, etc는 담지 못한 대학(SITES)
 const ko=l=>[...l].sort((a,b)=>a.localeCompare(b,"ko")),SITE=Object.fromEntries(Object.values(SITES).flat());
 if(!SCHOOLS[S.my]&&!SITE[S.my])S.my="";
-$("my").innerHTML='<option value="">고르지 않음</option>'+ko(Object.keys(SCHOOLS)).map(k=>`<option>${k}</option>`).join("");
+$("my").innerHTML='<option value="">전체</option>'+ko(Object.keys(SCHOOLS)).map(k=>`<option>${k}</option>`).join("");
 $("etc").innerHTML='<option value="">대학 고르기</option>'+Object.entries(SITES).map(([r,l])=>`<optgroup label="${r}">${ko(l.map(x=>x[0])).map(k=>`<option>${k}</option>`).join("")}</optgroup>`).join("");
 const school=()=>{
  const u=SITE[S.my],g=$("go");$("my").value=SCHOOLS[S.my]?S.my:"";$("etc").value=u?S.my:"";
