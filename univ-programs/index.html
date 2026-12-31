@@ -31,7 +31,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.25;letter-spacing:-.025em;margin
 .rel span{font-size:15px;color:var(--sub);margin-right:2px}
 .rel button{min-height:44px;padding:0 14px;border:1px solid var(--ctl);border-radius:22px;background:var(--card);font-size:15px;cursor:pointer}
 .rel button:hover{border-color:var(--acc);color:var(--acc)}
-.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:16px 0 0;font-size:15px;line-height:1.5}.info dt{font-weight:600}.info dd{margin:0;color:var(--sub)}
+.info{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--sub)}
 .wrap{display:grid;grid-template-columns:236px minmax(0,1fr);gap:36px;align-items:start;padding-bottom:56px}
 #more{display:none}
 aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin;padding:4px;margin:-4px}
@@ -46,9 +46,9 @@ select{width:100%;height:46px;padding:0 10px;border:1px solid var(--ctl);border-
 .ck span{margin-left:auto;padding-right:10px;color:var(--sub);font-size:14px}.ck input{width:20px;height:20px;flex:none;accent-color:var(--btn)}
 .line{border:1px solid var(--ctl);background:transparent;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}
 .mine{display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap;margin-top:14px}
-.mine div{display:flex;align-items:center;gap:10px}.mine label{font-weight:600;white-space:nowrap}.mine select{width:190px}
+.mine div{display:flex;align-items:center;gap:10px}.mine label{font-weight:600;white-space:nowrap}.mine select{width:240px}
 .visit{display:flex;align-items:center;height:46px;padding:0 16px;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
-.visit:not([href]){background:none;border:1px solid var(--ctl);color:var(--sub);cursor:not-allowed}
+
 .msg{margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--soft);font-size:15px}
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:2px solid var(--line);margin-bottom:18px}
 .tabs button{border:0;background:none;min-height:54px;padding:6px 4px;cursor:pointer;font-size:17px;font-weight:600;color:var(--sub);border-bottom:4px solid transparent;margin-bottom:-2px}
@@ -92,8 +92,10 @@ h3{font-size:19px;line-height:1.45;margin:0;font-weight:600;letter-spacing:-.01e
 #more{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 16px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);font-weight:600;cursor:pointer}
 #fs{display:none;padding-top:18px}#fs.open{display:block}
 header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.pick button,.ck{min-height:44px}
-#way{margin:0 0 14px}#way legend{padding-left:0}#way .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#way button{flex-direction:column;justify-content:center;gap:0;min-height:52px;padding:4px 2px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);line-height:1.35;text-align:center}#way [aria-pressed=true]{background:var(--soft);border-color:var(--acc)}}
+#see{position:relative;width:fit-content;margin:0 0 -40px auto}#see legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#see .ck{gap:8px;padding:0}#see .ck span{margin:0;padding:0}
+#way{margin:0 0 14px}#way legend{padding:9px 0 7px;margin:0;line-height:24px}#way .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#way button{flex-direction:column;justify-content:center;gap:0;min-height:52px;padding:4px 2px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);line-height:1.35;text-align:center}#way [aria-pressed=true]{background:var(--soft);border-color:var(--acc)}}
 @media(max-width:620px){
+.info{margin-top:8px;font-size:clamp(11.5px,3.2vw,14px);letter-spacing:-.03em}
 .rel{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:9px -3px -3px}.rel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rel button{flex:none;min-height:34px;padding:0 clamp(8px,2.7vw,10px);font-size:13px;white-space:nowrap}
 .in{padding-inline:16px}#q{height:58px;font-size:17px;padding-left:50px;padding-right:12px}.find>svg:not(.cat){left:17px}.find .cat{width:70px;right:10px;bottom:calc(100% - 6px)}h1{padding-right:84px}
 .card{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:10px}
@@ -107,17 +109,14 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 <div class="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
 <label class="sr" for="q">프로그램 검색</label><input id="q" type="search" autocomplete="off" placeholder="프로그램, 대학, 분야로 검색"></div>
 <div class="rel" id="rel" role="group" aria-label="연관 검색어" tabindex="-1"></div>
-<div class="mine"><div><label for="my">대학교</label><select id="my"></select></div>
-<div><label for="etc">목록에 없나요?</label><select id="etc"></select><a class="visit" id="go" role="link" target="_blank" rel="noopener">사이트 열기</a></div></div>
-<dl class="info">
-<dt>없는 대학</dt><dd>로그인이 필요하거나 공개된 모집을 찾지 못한 곳입니다.</dd>
-</dl>
+<div class="mine"><div><label for="my">대학교</label><select id="my"></select><a class="visit" id="go" target="_blank" rel="noopener" hidden>사이트로 바로 가기</a></div></div>
+<p class="info">※ 로그인이 필요하거나 모집을 찾지 못한 곳은 해당 사이트로 연결됩니다.</p>
 </div></header>
 <main class="in wrap">
 <aside aria-label="조건 고르기">
 <button id="more" aria-expanded="false" aria-controls="fs"><span id="moreT">조건 고르기</span><span id="moreI" aria-hidden="true">열기</span></button>
 <div id="fs">
-<fieldset><legend>보기</legend>
+<fieldset id="see"><legend>보기</legend>
 <label class="ck"><input type="checkbox" id="k">타교생 가능만 보기<span id="kn"></span></label></fieldset>
 <fieldset><legend>분야</legend><div class="pick" id="f"></div></fieldset>
 <fieldset id="way"><legend>방식</legend><div class="pick" id="m"></div></fieldset>
@@ -523,7 +522,8 @@ let CT=0;try{const last=localStorage.getItem("cat");const l=CATS.map((_,i)=>i).f
 document.querySelector(".find").insertAdjacentHTML("afterbegin",sit(CATS[CT]));
 // 고르지 않았을 때만 전체 / 아주대학교 / 타학교 탭이 나옵니다
 const HOME="아주대",WHO=[["","전체"],["our","아주대학교"],["other","타학교"]];
-const pick=()=>SCHOOLS[S.my]?S.my:S.w==="our"?HOME:"";
+const SITE=Object.fromEntries(Object.values(SITES).flat());
+const pick=()=>S.my?S.my:S.w==="our"?HOME:"";
 const mine1=p=>pick()?p.s===pick():S.w!=="other"||p.s!==HOME;
 // 왼쪽에서 고르는 조건. ok는 원문에 타교생도 된다고 적힌 것만입니다
 const COND={f:(p,v=S.f)=>!v||p.f===v,r:(p,v=S.r)=>!v||p.r===v,m:(p,v=S.m)=>way(p,v),k:p=>!S.k||p.to==="ok"};
@@ -556,8 +556,8 @@ const related=now=>{
  return!q||!pool.some(word)?["추천 검색어",live(FIRST)]:["",[]]};
 // 20개씩 보여 줍니다. PC는 쪽 번호로 넘기고, 휴대폰은 "더 보기"로 아래에 이어 붙입니다. 조건을 바꾸면 처음으로 돌아갑니다
 const PHONE=matchMedia("(max-width:860px)"),PER=()=>PHONE.matches?15:20; // 한 번에 보여 주는 개수
-// 휴대폰에서는 '방식'을 접히는 칸 밖으로 꺼내 늘 보이게 합니다
-const putWay=()=>{const m=$("way");PHONE.matches?$("more").before(m):$("r").closest("fieldset").before(m)};
+// 휴대폰에서는 '타교생 가능만 보기'와 '방식'을 접히는 칸 밖으로 꺼내 늘 보이게 합니다
+const putWay=()=>{const m=$("way"),k=$("see");if(PHONE.matches)$("more").before(k,m);else{$("fs").prepend(k);$("r").closest("fieldset").before(m)}};
 putWay();PHONE.addEventListener("change",()=>{putWay();draw()});
 let page=1,sig="";
 const draw=()=>{
@@ -597,19 +597,18 @@ const draw=()=>{
  $("pg").innerHTML=PHONE.matches?`<button type="button" class="next" data-p="${page+1}">${Math.min(PER(),total-page*PER())}개 더 보기<span>남은 ${total-page*PER()}개</span></button>`:`<button type="button" data-p="${page-1}" ${page<2?"disabled":""}>이전</button>`+nums.map(i=>`<button type="button" data-p="${i}" aria-label="${i}쪽" ${i===page?'aria-current="page"':""}>${i}</button>`).join("")+`<button type="button" data-p="${page+1}" ${page===last?"disabled":""}>다음</button>`;
  $("list").innerHTML=total?cut.map(([h,n,x])=>`${h?`<h2>${h} ${n}</h2>`:""}<ul>${x.map(p=>card(p,now)).join("")}</ul>`).join(""):
  `<div class="none">${nap(CATS[CT])}<b>맞는 프로그램이 없습니다.</b><p>${other?`지금 ${S.t?"곧 열리는":"신청 중인"} 것은 없고, ‘${WHEN[S.t?0:1][1]}’에 ${other}개가 있습니다.`:pick()?`지금은 ${pick()} 프로그램만 보고 있습니다. 검색어를 줄이거나 ${S.my?"위쪽 ‘대학교’를 ‘전체’로 바꿔":"위쪽 ‘전체’ 탭을 눌러"} 보세요.`:"검색어를 줄이거나 조건을 지워 보세요."}</p><button class="line" data-reset>조건 지우기</button></div>`;
- const on=["f","r","m","k"].filter(k=>S[k]&&!(k==="m"&&PHONE.matches)).length;
+ const on=["f","r","m","k"].filter(k=>S[k]&&!(PHONE.matches&&(k==="m"||k==="k"))).length;
  $("moreT").textContent="조건 고르기"+(on?` (${on}개 적용)`:"");
 };
-// 대학교는 둘 중 한 칸에서만 고릅니다: my는 프로그램을 담은 대학, etc는 담지 못한 대학(SITES)
-const ko=l=>[...l].sort((a,b)=>a.localeCompare(b,"ko")),SITE=Object.fromEntries(Object.values(SITES).flat());
-if(!SCHOOLS[S.my]&&!SITE[S.my])S.my="";
-$("my").innerHTML='<option value="">전체</option>'+ko(Object.keys(SCHOOLS)).map(k=>`<option>${k}</option>`).join("");
-$("etc").innerHTML='<option value="">대학 고르기</option>'+Object.entries(SITES).map(([r,l])=>`<optgroup label="${r}">${ko(l.map(x=>x[0])).map(k=>`<option>${k}</option>`).join("")}</optgroup>`).join("");
-const school=()=>{
- const u=SITE[S.my],g=$("go");$("my").value=SCHOOLS[S.my]?S.my:"";$("etc").value=u?S.my:"";
- if(u){g.href=u;g.removeAttribute("aria-disabled");g.setAttribute("aria-label",S.my+" 사이트 열기, 새 창")}
- else{g.removeAttribute("href");g.setAttribute("aria-disabled","true");g.removeAttribute("aria-label")}};
-school();
+// 대학교 칸 하나에 프로그램을 담은 대학(SCHOOLS)과 사이트로 바로 가는 대학(SITES)을 함께 넣습니다
+if(!SCHOOLS[S.my])S.my="";
+const ko=l=>[...l].sort((a,b)=>a.localeCompare(b,"ko")),group=(t,l,x="")=>`<optgroup label="${t} ${l.length}곳">${ko(l).map(k=>`<option value="${k}">${k}${x}</option>`).join("")}</optgroup>`;
+$("my").innerHTML='<option value="">전체</option>'+group("프로그램을 모아 둔 대학",Object.keys(SCHOOLS))+group("사이트로 바로 가는 대학",Object.keys(SITE)," (바로 가기)");
+// 바로 가는 대학을 고르면 단추만 보여 주고, 아래 목록은 전체 그대로 둡니다
+const school=v=>{
+ const u=SITE[v],g=$("go");$("my").value=v;g.hidden=!u;
+ if(u){g.href=u;g.setAttribute("aria-label",v+" 사이트로 바로 가기, 새 창")}else g.removeAttribute("href")};
+school(S.my);
 const AUTO={},HAND={}; // 자동으로 확인한 대학, 직접 확인한 대학: 날짜
 const asof=()=>{
  const all=Object.keys(SCHOOLS),when=s=>AUTO[s]||HAND[s]||CHECKED,today=day(Date.now());
@@ -636,7 +635,7 @@ document.addEventListener("click",e=>{
 $("r").addEventListener("change",e=>{S.r=e.target.value;draw()});
 $("o").addEventListener("change",e=>{S.o=e.target.value;draw()});
 $("k").addEventListener("change",e=>{S.k=e.target.checked;draw()});
-for(const k of["my","etc"])$(k).addEventListener("change",e=>{S.my=e.target.value;S.all=false;S.w="";if(SCHOOLS[S.my])S.r="";put(S.my);school();draw()});
+$("my").addEventListener("change",e=>{const v=e.target.value;S.my=SCHOOLS[v]?v:"";S.all=false;S.w="";if(S.my)S.r="";put(S.my);school(v);draw()});
 draw();
 // 자동으로 모은 결과가 있으면 그 대학의 프로그램을 통째로 바꿉니다
 const okItem=p=>p&&typeof p.t==="string"&&OPT.f.includes(p.f)&&(!p.m||[ON,OFF,MIX].includes(p.m))&&["ok","ask","only"].includes(p.to)&&Array.isArray(p.a)&&p.a.length===2&&p.a.every(d=>!isNaN(ts(d)))&&(!p.u||p.u.startsWith("https://"))&&(!p.p||/^[\d-]+$/.test(p.p));
