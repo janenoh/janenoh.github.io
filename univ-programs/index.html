@@ -138,7 +138,7 @@ header{padding:28px 0 18px}.pick{grid-template-columns:repeat(2,minmax(0,1fr));g
 {
 /* ===== 데이터: 갱신할 때는 CHECKED, SCHOOLS, PROGRAMS만 고칩니다 =====
 tools/collect.py의 SOURCES에 있는 대학은 auto.json으로 자동 교체됩니다. 그 대학의 아래 내용은 auto.json을 못 읽을 때만 쓰입니다.
-손으로 고쳐야 하는 대학: 아주대, 성균관대, 경일대, 성신여대, 충남대, 호남대, 동서대, 대진대
+손으로 고치는 8개 대학은 hand.json에서 고칩니다(tools/refresh.py). 그 대학의 아래 내용도 hand.json을 못 읽을 때만 쓰입니다.
 SCHOOLS  이름: {r 지역, u 목록 주소, p 문의 전화, full 검색용 전체 이름}
 PROGRAMS s 대학, t 제목, f 분야, m 방식(ON 온라인·OFF 오프라인·MIX 둘 다, 모르면 비움), a [신청 시작, 마감], e [교육 시작, 끝], h 시간·장소,
          nd 신청 마감이 원문에 없으면 1(a의 마감 칸에는 교육 시작일을 씁니다), n [신청, 정원], full 정원이 찼으면 1, to 참여 조건(ok 타교생 가능·only 그 학교만·ask 확인 필요), w 알아둘 점, p 문의 전화(대학 번호와 다를 때), u 상세 주소(없으면 목록 주소)
@@ -568,16 +568,16 @@ const school=()=>{
  if(u){g.href=u;g.removeAttribute("aria-disabled");g.setAttribute("aria-label",S.my+" 사이트 열기, 새 창")}
  else{g.removeAttribute("href");g.setAttribute("aria-disabled","true");g.removeAttribute("aria-label")}};
 school();
-const AUTO={}; // 자동으로 확인한 대학: 날짜
+const AUTO={},HAND={}; // 자동으로 확인한 대학, 직접 확인한 대학: 날짜
 const asof=()=>{
- const old=day(Date.now())-day(ts(CHECKED)),all=Object.keys(SCHOOLS),hand=all.filter(s=>!AUTO[s]),by={};
- for(const[s,d]of Object.entries(AUTO))(by[d]??=[]).push(s);
+ const all=Object.keys(SCHOOLS),when=s=>AUTO[s]||HAND[s]||CHECKED,today=day(Date.now());
+ const group=l=>{const by={};for(const s of l)(by[when(s)]??=[]).push(s);return Object.entries(by).sort().reverse()};
  // 가장 최근 날짜는 몇 곳인지만, 그보다 늦은(수집에 실패한) 대학은 이름까지 적습니다
- const auto=Object.entries(by).sort().reverse().map(([d,l],i)=>i?`${l.join(", ")}는 ${md(d)}에 확인한 내용입니다. `:`${all.length}개 대학 가운데 ${l.length}곳은 ${md(d)}에 자동으로 확인했습니다. `).join("");
+ const auto=group(all.filter(s=>AUTO[s])).map(([d,l],i)=>i?`${l.join(", ")}는 ${md(d)}에 확인한 내용입니다. `:`${all.length}개 대학 가운데 ${l.length}곳은 ${md(d)}에 자동으로 확인했습니다. `).join("");
+ const hand=group(all.filter(s=>!AUTO[s])),old=hand.filter(([d])=>today-day(ts(d))>14).flatMap(x=>x[1]);
  // 위에는 날짜와 몇 곳인지만, 대학 이름은 맨 아래에 적습니다
- const n={};for(const s of all)n[AUTO[s]||CHECKED]=(n[AUTO[s]||CHECKED]||0)+1;
- $("asof").textContent=Object.entries(n).sort().reverse().map(([d,c])=>`${md(d)} ${c}곳`).join(", ");
- $("asofAll").textContent=auto+(!hand.length?"":auto?`${hand.join(", ")}는 ${md(CHECKED)}에 직접 확인했습니다. `:`${all.length}개 대학의 프로그램을 ${md(CHECKED)}에 확인했습니다. `)+(hand.length&&old>14?`직접 확인한 지 ${old}일이 지났으니 신청 화면을 꼭 확인하세요.`:"신청 인원과 일정은 바뀔 수 있습니다.")};
+ $("asof").textContent=group(all).map(([d,l])=>`${md(d)} ${l.length}곳`).join(", ");
+ $("asofAll").textContent=auto+hand.map(([d,l])=>`${l.join(", ")}는 ${md(d)}에 직접 확인했습니다. `).join("")+(old.length?`${old.join(", ")}는 확인한 지 2주가 지났으니 신청 화면을 꼭 확인하세요.`:"신청 인원과 일정은 바뀔 수 있습니다.")};
 asof();
 $("q").addEventListener("input",e=>{S.q=e.target.value;draw()});
 document.addEventListener("click",e=>{
@@ -598,13 +598,13 @@ for(const k of["my","etc"])$(k).addEventListener("change",e=>{S.my=e.target.valu
 draw();
 // 자동으로 모은 결과가 있으면 그 대학의 프로그램을 통째로 바꿉니다
 const okItem=p=>p&&typeof p.t==="string"&&OPT.f.includes(p.f)&&(!p.m||[ON,OFF,MIX].includes(p.m))&&["ok","ask","only"].includes(p.to)&&Array.isArray(p.a)&&p.a.length===2&&p.a.every(d=>!isNaN(ts(d)))&&(!p.u||p.u.startsWith("https://"))&&(!p.p||/^[\d-]+$/.test(p.p));
-fetch("auto.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(data=>{
+const load=(file,dates)=>fetch(file,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(data=>{
  for(const[s,{checked,items}]of Object.entries(data)){
   if(!SCHOOLS[s]||!Array.isArray(items)||checked<CHECKED)continue;
   const fresh=items.map(p=>({s,to:"ask",...p})).filter(okItem).map(prep);
   for(let i=PROGRAMS.length;i--;)if(PROGRAMS[i].s===s)PROGRAMS.splice(i,1);
-  PROGRAMS.push(...fresh);AUTO[s]=checked}
- asof();draw()}).catch(()=>{});
+  PROGRAMS.push(...fresh);dates[s]=checked}}).catch(()=>{});
+Promise.all([load("auto.json",AUTO),load("hand.json",HAND)]).then(()=>{asof();draw()});
 }
 </script>
 </body>
